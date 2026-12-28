@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oriol Bernal — Operations and side projects</title>
+<meta name="description" content="Oriol Bernal helps keep public digital services running at Consorci AOC, and builds small games and home apps in the evenings.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#08131d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Oriol Bernal — Operations and side projects">
+<meta property="og:description" content="Helps keep public digital services running at Consorci AOC. Builds small games and home apps in the evenings.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Shrikhand&family=Bangers&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+html{color-scheme:dark;scrollbar-color:#ffc857 #08131d;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#08131d}
+::selection{background:#ffc857;color:#08131d}
+a,button{touch-action:manipulation}
+#about,#tech,#work,#projects{scroll-margin-top:60px}
+.skip{position:fixed;z-index:30;top:12px;left:12px;padding:12px 18px;background:#ffc857;color:#08131d;font:700 17px Archivo,Arial,sans-serif;transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+/* Compact bar that takes over once the hero nav has zoomed away; its yellow edge is the page progress */
+.bar{position:fixed;z-index:20;inset:0 0 auto;height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(20px,4vw,56px);background:rgba(8,19,29,.94);box-shadow:0 8px 24px -12px rgba(0,0,0,.6);color:#fff4e0;font:600 17px Archivo,Arial,sans-serif;transform:translateY(-110%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.bar.on{transform:none}
+.bar a{display:flex;align-items:center;min-height:44px}
+.bar .me{font-size:19px;font-weight:900;font-stretch:125%;letter-spacing:-.02em;text-decoration:none}
+.bar .me{gap:12px}.bar .me img{flex:none}
+.bar nav{display:flex;gap:clamp(16px,2.6vw,32px)}
+.bar nav a{text-decoration:underline 3px transparent;text-underline-offset:.4em;transition:text-decoration-color .25s}
+.bar nav a[aria-current]{text-decoration-color:#ffc857}
+.bar .prog{position:absolute;inset:auto 0 0;height:3px;background:#ffc857;transform-origin:0 50%;transform:scaleX(var(--page,0))}
+@media (max-width:540px){.bar .me span{display:none}.bar .me img{width:30px;height:30px}}
+a{color:inherit}a:hover{color:#ffc857}
+:focus-visible{outline:3px solid #ff7a3d;outline-offset:4px}
+[hidden]{display:none!important} /* author display rules must not resurrect hidden elements */
+#projects :focus-visible{outline-color:#08131d} /* orange on yellow is 1.7:1 */
+.root{font-family:Archivo,'Arial Black',Arial,sans-serif;color:#fff4e0;background:#08131d;overflow-x:clip}
+.disp{font-weight:900;font-stretch:125%}
+
+/* Stage: sticky sunset over a city of server racks while the intro scenes scroll over it */
+.stage{position:relative;height:800px;overflow:hidden;background:#000}
+.live .stage{position:sticky;top:0;height:100vh}
+.live .zoom{height:95vh} /* just enough for the name zoom, no dead sunset after it */
+.live .scene{min-height:100vh}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;transform:scale(calc(1.3 - var(--z,0)*.3))}
+.dark{position:absolute;inset:0;background:#050d15;opacity:calc(var(--d,0)*.9)} /* --d follows the job list (set in scrub) so its text never sits on bright LEDs */
+.mask{position:absolute;inset:0;background:#000;mix-blend-mode:multiply;display:flex;align-items:center;justify-content:center;opacity:calc(2.4 - var(--z,0)*3.4);pointer-events:none}
+.mask h1{margin:0;color:#fff;font-size:min(18.5vw,40vh);line-height:.84;letter-spacing:-.04em;text-align:center;transform-origin:50% 28%;transform:scale(calc(1 + var(--z,0)*var(--z,0)*var(--z,0)*40))}
+.chrome{position:absolute;inset:0;padding:24px clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;font-size:18px;font-weight:600;opacity:calc(1 - var(--z,0)*5)}
+.chrome .top{display:flex;justify-content:space-between;align-items:center;gap:20px}.chrome nav{display:flex;gap:28px}
+.chrome .logo img{display:block;width:clamp(48px,6vw,64px);height:auto;transform:rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(8,19,29,.35));transition:transform .3s cubic-bezier(.34,1.56,.64,1)}.chrome .logo:hover img{transform:rotate(0) scale(1.08)}
+@media (max-width:540px){.chrome .top{gap:12px}.chrome nav{gap:clamp(12px,4vw,20px)}.chrome .logo img{width:44px}}
+@media (max-width:379px){.chrome .logo,.chrome .bottom .ant{display:none}.chrome nav{margin-left:auto}}
+.chrome a{display:flex;align-items:center;min-height:44px}
+.chrome .bottom{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.chrome .bottom span,.chrome .bottom a{display:flex;align-items:center;gap:10px}
+@keyframes bob{50%{transform:translateY(5px)}}
+.chrome .bottom svg{animation:bob 1.6s cubic-bezier(.45,0,.55,1) infinite}
+/* antenna next to "Telecommunications engineer": the waves light up from the inside out, nothing moves */
+.chrome .bottom .ant{width:auto;height:1.7em;flex:none;animation:none;overflow:visible}
+.ant .mast{fill:none;stroke:#fff4e0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ant .tip{fill:#ffc857}
+.ant .waves path{fill:none;stroke:#ffc857;stroke-width:3;stroke-linecap:round;opacity:.2;animation:ping 2.4s ease-out infinite}
+.ant .waves path+path{animation-delay:.35s}
+@keyframes ping{0%,100%{opacity:.2}25%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ant .waves path{animation:none;opacity:.8}}
+
+.scene{box-sizing:border-box;position:relative}
+.intro{padding:120px clamp(20px,7vw,100px);display:flex;flex-direction:column;justify-content:center;gap:32px}
+.intro h2,.intro p{text-shadow:0 2px 24px rgba(8,19,29,.4)}
+.intro h2{margin:0;font-size:clamp(44px,8.4vw,132px);line-height:.92;letter-spacing:-.035em;text-wrap:balance;transform-origin:0 50%;transform:scale(calc(1.25 - var(--s,.5)*.5))}
+.intro p{margin:0;max-width:34em;font-size:clamp(19px,1.8vw,26px);line-height:1.45}
+/* Doodles beside section titles: coffee (intro), keyboard (work), wrench (tools), desk lamp (projects). Decoration only. */
+/* same rule for all four: the drawing stands on the last line's baseline, a fixed step after the longest line
+   (JS shrinks .dt to that line and sets data-wrap when the title takes two lines); the negative top margin keeps it from making the title taller */
+h2:has(>.doodle){display:flex;align-items:flex-end;align-items:last baseline;max-width:max-content;text-wrap:balance}
+.doodle{flex:none;display:block;width:auto;height:1.1em;margin:-9em 0 0 max(.35em,14px);overflow:visible}
+h2[data-wrap] .doodle{height:1.6em}
+/* steam: a short dash travels up each wisp and fades, one wisp after another */
+.doodle .wisps path{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:.42 1;stroke-dashoffset:.42;opacity:.75;animation:wisp 4.2s cubic-bezier(.4,0,.6,1) infinite}
+.doodle .wisps path:nth-child(2){animation-delay:1.4s}
+.doodle .wisps path:nth-child(3){animation-delay:2.8s}
+@keyframes wisp{0%{stroke-dashoffset:.42;opacity:0}20%{opacity:.75}75%{opacity:.5}100%{stroke-dashoffset:-1;opacity:0}}
+/* the steam rises above the title, so the cup itself ends up about as tall as the other drawings */
+.coffee{height:2.15em;filter:drop-shadow(0 10px 18px rgba(8,19,29,.35))}
+h2[data-wrap] .coffee{height:2.3em}
+.coffee .body{fill:#ffc857}
+.coffee .handle{fill:none;stroke:#ffc857;stroke-width:7;stroke-linecap:round}
+.coffee .plate{stroke:#ffc857;stroke-opacity:.5;stroke-width:6;stroke-linecap:round}
+.coffee .wisps path{stroke:#fff4e0}
+/* desk lamp (projects): navy on the yellow, it lights up the title and flickers now and then like a cheap one */
+/* the beam spills left over the words */
+.lamp .arm{fill:none;stroke:#08131d;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.lamp .solid{fill:#08131d}
+.lamp .bulb{fill:#fff4e0}
+.lamp .beam{fill:url(#lampbeam);animation:flicker 7s linear infinite}
+@keyframes flicker{0%,58%,63%,67%,100%{opacity:1}60%{opacity:.25}65%{opacity:.55}}
+/* keyboard and mouse (work): a few keys go down as if someone were typing, then the mouse clicks */
+.kbd .gold{fill:#ffc857}
+.kbd .key{fill:#fff4e0}
+.kbd .cable{fill:none;stroke:#ffc857;stroke-width:4;stroke-linecap:round}
+.kbd .tap{animation:tap 1.8s steps(1) infinite}
+.kbd .tap:nth-of-type(2){animation-delay:.3s}
+.kbd .tap:nth-of-type(3){animation-delay:.75s}
+.kbd .tap:nth-of-type(4){animation-delay:1.1s}
+.kbd .tap:nth-of-type(5){animation-delay:1.4s}
+@keyframes tap{0%{fill:#08131d}12%,100%{fill:#fff4e0}}
+.kbd .click{fill:#e9a93a;opacity:0;animation:click 1.8s steps(1) .9s infinite}
+@keyframes click{0%{opacity:1}10%,100%{opacity:0}}
+/* wrench (tools): tightens a nut a quarter turn, then lets go */
+.wrench .tool{transform-origin:82px 46px;animation:tighten 3.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes tighten{0%,30%{transform:rotate(0)}50%,62%{transform:rotate(-32deg)}85%,100%{transform:rotate(0)}}
+.wrench .metal{fill:#ffc857}
+.wrench .handle{stroke:#ffc857;stroke-width:16;stroke-linecap:round}
+.wrench .nut{fill:#fff4e0}
+@media (prefers-reduced-motion:reduce){.doodle *{animation:none!important}.doodle .wisps path{stroke-dasharray:none;opacity:.35}}
+
+/* Laptop lid that fills with stickers while you scroll (list in js/pegatines.js) */
+@property --sc{syntax:'<number>';inherits:false;initial-value:1}
+.bomb{padding:120px clamp(20px,5vw,72px);background:linear-gradient(rgba(5,13,21,0),rgba(5,13,21,.6) 50%)}
+.bomb h2{margin:0 0 clamp(28px,4vw,56px);font-size:clamp(34px,5vw,76px);line-height:1;letter-spacing:-.03em}
+/* The laptop is the legend: it stays beside the list, and the group you point at lights its stickers */
+.skillset{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.lidwrap{position:sticky;top:84px;display:flex;flex-direction:column;align-items:center;gap:16px}
+@media (max-width:860px){.skillset{grid-template-columns:1fr}.lidwrap{top:60px;z-index:2;margin:0 calc(-1*clamp(20px,5vw,72px));padding:12px clamp(20px,5vw,72px);background:#08131d}}
+/* Three-quarter view in real 3D: the lid leans a little and the keyboard deck lies behind it */
+.bomb .laptop{position:relative;width:min(78%,calc((100vh - 160px)*1.25));margin:3% auto 0;will-change:transform;transform-style:preserve-3d;transform:perspective(1800px) rotateX(calc(-16deg + var(--my,0)*-5deg)) rotateY(calc(-24deg + var(--mx,0)*8deg));transition:transform .25s ease-out}
+.lid{position:relative;container-type:inline-size;aspect-ratio:16/10;border-radius:16px 16px 3px 3px;transform-origin:50% 100%;transform:rotateX(-8deg);background:linear-gradient(155deg,#d6dee2,#aab6bc 55%,#93a1a8);overflow:clip;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 40px 70px -30px rgba(0,0,0,.7)}
+.lid::after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(circle at calc(50% + var(--mx,0)*45%) calc(50% + var(--my,0)*45%),rgba(255,255,255,.7),transparent 50%)}
+.base{position:absolute;left:0;right:0;top:100%;aspect-ratio:16/10.5;transform-origin:50% 0;transform:rotateX(-90deg);border-radius:4px 4px 18px 18px;
+  background:linear-gradient(#aab5bb,#aab5bb) 50% 90%/38% 24% no-repeat,repeating-linear-gradient(90deg,#2a3237 0 6.2%,transparent 6.2% 7.1%) 50% 12%/88% 52% no-repeat,repeating-linear-gradient(#cfd8dc 0 18%,transparent 18% 20%) 50% 12%/88% 52% no-repeat,linear-gradient(160deg,#dfe6e9,#a5b1b7)}
+.base::before{content:'';position:absolute;inset:12% 6% 36%;background:repeating-linear-gradient(transparent 0 15.5%,#cfd8dc 15.5% 20%)}
+/* Die-cut: four white shadows trace the real contour, the fifth lifts it off the lid */
+.stk{position:absolute;left:0;top:0;user-select:none;-webkit-user-select:none;--o:.4cqw;transform:translate(-50%,-50%) rotate(var(--r)) scale(var(--sc));
+  filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(-1*var(--o)) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(-1*var(--o)) 0 #fff) drop-shadow(0 .3cqw .45cqw rgba(8,19,29,.45))}
+.stk.nocut{filter:drop-shadow(0 .3cqw .45cqw rgba(8,19,29,.45))}
+.stk>img{display:block;width:100%;height:auto}
+.txt>span{position:relative;display:block;overflow:hidden;padding:.15em .3em;line-height:.95;text-align:center;white-space:nowrap}
+.txt>span img{display:inline-block;height:1.1em;width:auto;vertical-align:-.18em;margin-right:.25em}
+.blk>span{border-radius:.3em;padding:.38em .55em .3em}
+.round>span{border-radius:50%;padding:.55em .5em .45em;min-width:1.4em}
+.tape>span{border:.28em solid transparent;background:linear-gradient(#ffc857,#ffc857) padding-box,repeating-linear-gradient(45deg,#08131d 0 .3em,#ffc857 .3em .6em) border-box}
+.key>span{box-shadow:inset 0 -.25em 0 rgba(8,19,29,.25)}
+.bang{font-family:Bangers,Impact,sans-serif;letter-spacing:.03em}
+.shri{font-family:Shrikhand,Georgia,serif}
+.arch{font-weight:900;font-stretch:125%;letter-spacing:-.02em}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.play{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700}
+.foil{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:color-dodge;opacity:.6;
+  background:linear-gradient(115deg,transparent 22%,#ff7a3d 36%,#ffc857 43%,#19e3c5 50%,#2f6fe4 57%,#ff4f9a 64%,transparent 78%);
+  background-size:220% 220%;background-position:calc(50% + var(--mx,0)*60%) calc(50% + var(--my,0)*60%)}
+@keyframes drop{0%{--sc:2.1;opacity:0}55%{--sc:.93;opacity:1}78%{--sc:1.03}100%{--sc:1}}
+.live .bomb .stk{opacity:0;transition:opacity .12s}
+.live .bomb .stk.on{opacity:1;animation:drop .32s cubic-bezier(.2,.8,.2,1) backwards}
+.building .stk{animation:none!important}
+@keyframes slap{0%{--sc:1.4}45%{--sc:.9}75%{--sc:1.04}100%{--sc:1}}
+.lid .stk{cursor:pointer}
+.bomb .lid .stk.slap{animation:slap .34s cubic-bezier(.2,.8,.2,1)}
+.bomb .ctl:has(>[hidden]:only-child){display:none}
+/* the certifications row: badge and logo taken from the certificates themselves (the text above names them, so alt="") */
+.certs{display:flex;align-items:center;gap:16px;margin-top:12px}
+.certs img{display:block;width:auto;height:64px}
+.certs .card{padding:8px 10px;border-radius:10px;background:#fff}
+.certs .card img{height:40px}
+.bomb .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px}
+.bomb .lid .stk{transition:opacity .3s,--sc .35s cubic-bezier(.16,1,.3,1)}
+.bomb .lid[data-on] .stk.on:not(.hit),.flat .bomb .lid[data-on] .stk:not(.hit){opacity:.14}
+.bomb .lid[data-on] .stk.hit{--sc:1.18;z-index:9}
+.motion{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 20px;border:0;cursor:pointer;background:#ffc857;color:#08131d}
+
+.groups{margin:0}
+.groups>div{border-top:2px solid #fff4e0}
+.groups>div:last-child{border-bottom:2px solid #fff4e0}
+.groups button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:block;position:relative;padding:18px 0 18px 26px}
+.groups button:focus-visible{outline:3px solid #ff7a3d;outline-offset:-3px}
+.groups button::before{content:'';position:absolute;left:0;top:calc(18px + .55em);width:12px;height:6px;background:#245268;transition:background .2s,box-shadow .2s}
+.groups .on button::before{background:#ffc857;box-shadow:0 0 12px rgba(255,200,87,.8)}
+.groups dt{font-size:clamp(20px,2vw,26px);font-weight:900;font-stretch:125%;line-height:1.2;transition:color .2s}
+.groups button:hover dt,.groups .on dt{color:#ffc857}
+.groups dd{text-wrap:pretty;margin:6px 0 0;font-size:clamp(17px,1.4vw,19px);line-height:1.5}
+.work{padding:120px clamp(20px,7vw,100px);display:flex;flex-direction:column;justify-content:center;gap:40px}
+.work h2{margin:0;font-size:clamp(36px,5vw,76px);line-height:1;letter-spacing:-.03em}
+.work ul{margin:0;padding:0;list-style:none;font-size:clamp(20px,2.2vw,32px);line-height:1.25}
+.work li{border-top:2px solid #fff4e0}
+.row{all:unset;box-sizing:border-box;width:100%;position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 32px;padding:24px 56px 24px 34px}
+button.row{cursor:pointer}
+button.row:hover{color:#ffc857}
+button.row:focus-visible{outline:3px solid #ff7a3d;outline-offset:-3px}
+.row strong{flex:2 1 240px}.row .role{flex:2 1 220px}.row .yrs{flex:1 1 140px;font-variant-numeric:tabular-nums}
+.row svg{position:absolute;right:8px;top:calc(24px + .25em);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.row[aria-expanded="true"] svg{transform:rotate(45deg)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1)}
+.row[aria-expanded="true"]+.more{grid-template-rows:1fr}
+.more>div{overflow:hidden}
+.more .in{padding:0 0 28px 34px;display:flex;flex-direction:column;gap:16px;max-width:52em}
+.more .tasks{display:flex;flex-direction:column;gap:6px;font-size:clamp(18px,1.6vw,22px);line-height:1.5}
+.more .tasks li{position:relative;padding-left:22px;border:0}
+.more .tasks li::before{content:'';position:absolute;left:0;top:.68em;width:10px;height:5px;background:#ffc857}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:6px 12px;background:#12445a;font-size:15px;font-weight:700;line-height:1.3;transform:rotate(var(--r,0deg))}
+.row::before{content:'';position:absolute;left:0;top:calc(24px + .45em);width:14px;height:7px;background:#245268;transition:background .15s calc(var(--i,0)*.18s),box-shadow .15s calc(var(--i,0)*.18s)}
+.work ul.in .row::before{background:#ffc857;box-shadow:0 0 14px rgba(255,200,87,.7)}
+.work ul.in li:first-child .row::before{background:#5fd6c4;box-shadow:0 0 14px rgba(95,214,196,.8);animation:blink 2.4s steps(2) 1s infinite}
+
+/* Side projects */
+#projects{position:relative;background:#ffc857;color:#08131d;padding:clamp(64px,9vw,128px) clamp(20px,4vw,56px);display:flex;flex-direction:column;gap:48px}
+#projects h2{margin:0;font-size:clamp(44px,9.6vw,150px);line-height:.9;letter-spacing:-.04em}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-16px 0 0}
+.filters button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid #08131d;border-radius:999px;font-size:16px;font-weight:700;transition:background .2s,color .2s,transform .2s}
+.filters button span{font-weight:600;font-variant-numeric:tabular-nums;opacity:.7}
+.filters button:hover{background:rgba(8,19,29,.08)}
+.filters button[aria-pressed="true"]{background:#08131d;color:#ffc857}
+.filters button:active{transform:scale(.96)}
+.filters button:focus-visible{outline:3px solid #08131d;outline-offset:3px}
+.found{margin:-28px 0 0;font-size:16px;font-weight:600}
+@media (max-width:720px){.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*clamp(20px,4vw,56px));padding:4px clamp(20px,4vw,56px);scrollbar-width:none}.filters button{flex:none}}
+.grid{display:grid;grid-template-columns:1fr;gap:44px 24px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:14px}
+/* the real screen rises out of the project's colour: browser window, phone, or the artwork as is */
+.card .art{display:flex;justify-content:center;align-items:flex-start;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;box-sizing:border-box;padding-top:9%;background:var(--bg)}
+.art>.browser,.art>.phone,.art>.paper{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.art>.browser{width:86%;transform:rotate(-2deg) translateY(4%)}
+.art>.phone{width:52%;transform:rotate(3deg) translateY(4%)}
+.art>.paper{width:62%;transform:rotate(-3deg) translateY(4%)}
+.card:hover .art>*:not(.plogo),.card:focus-visible .art>*:not(.plogo){transform:rotate(0) translateY(-2%)}
+.browser{display:block;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 24px 48px -16px rgba(8,19,29,.55)}
+.browser::before{content:'';display:block;height:16px;background:radial-gradient(circle,#ff7a3d 0 3px,transparent 3.5px) 10px 50%/12px 12px no-repeat,radial-gradient(circle,#ffc857 0 3px,transparent 3.5px) 24px 50%/12px 12px no-repeat,radial-gradient(circle,#5fd6c4 0 3px,transparent 3.5px) 38px 50%/12px 12px no-repeat,#e9e4da}
+.phone{display:block;border:7px solid #0b0f14;border-radius:30px;overflow:hidden;background:#0b0f14;box-shadow:0 24px 48px -16px rgba(8,19,29,.6)}
+.paper{display:block;border-radius:3px;overflow:hidden;box-shadow:0 24px 48px -16px rgba(0,0,0,.7)}
+.browser img,.phone img,.paper img{display:block;width:100%;height:auto}
+/* Official project logo, stuck on the illustration like an app-icon sticker */
+.plogo{position:absolute;right:5%;bottom:7%;width:22%;height:auto;aspect-ratio:1;object-fit:contain;box-sizing:border-box;padding:2.5%;background:#fff;border-radius:22%;box-shadow:0 6px 16px rgba(8,19,29,.35);transform:rotate(-4deg);transition:transform .5s}
+.card:hover .plogo,.card:focus-visible .plogo{transform:rotate(3deg) scale(1.06)}
+.plogo.second{right:auto;left:5%;transform:rotate(5deg)}
+/* on the printed page the logos sit outside its edges (page spans 19%–81%) so they never cover the title */
+.card .art>.paper~.plogo{width:15%;right:2.5%}.card .art>.paper~.plogo.second{right:auto;left:2.5%}
+.card:hover .plogo.second,.card:focus-visible .plogo.second{transform:rotate(-2deg) scale(1.06)}
+.plogo.word{display:flex;align-items:center;justify-content:center;width:auto;aspect-ratio:auto;padding:.5em .9em;border-radius:14px;font:italic 700 clamp(22px,2.4vw,34px)/1 'Playfair Display',Georgia,serif;color:#c4735a}
+.dart .plogo{width:min(26%,140px)}
+.dart .plogo.word{width:auto}
+.card .info{display:flex;flex-direction:column;gap:10px}
+/* a card alone on the last row takes the whole row: screen in the first column, text beside it */
+.card.solo{grid-column:1/-1;flex-direction:row;align-items:center;gap:24px}
+.card.solo .art{flex:0 0 calc((100% - (var(--cols) - 1) * 24px) / var(--cols))}
+.card .name{font-size:30px;line-height:1;letter-spacing:-.02em}
+.card .short{font-size:18px;line-height:1.4}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:3px 9px;border:1.5px solid rgba(8,19,29,.55);border-radius:999px;font-size:13px;font-weight:700;line-height:1.3}
+.tags .hit{background:#08131d;border-color:#08131d;color:#ffc857}
+
+/* Last scene: one line and the stickers that are the only things left to do */
+.foot{position:relative;min-height:85vh;box-sizing:border-box;padding:clamp(72px,9vw,128px) clamp(20px,7vw,100px);display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,5vw,64px);background:radial-gradient(120% 80% at 50% 120%,#15506a,#08131d 60%)}
+.foot h2{margin:0;max-width:14em;font-size:clamp(44px,8.4vw,132px);line-height:.92;letter-spacing:-.035em;text-wrap:balance}
+.foot h2 em{font-style:normal;color:#ffc857}
+.btns{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center}
+.sticker{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:0 26px;font-size:clamp(20px,2vw,26px);font-weight:900;font-stretch:125%;letter-spacing:-.01em;border:5px solid #fff;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);transform:rotate(var(--r));transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.sticker:hover,.sticker:focus-visible{transform:rotate(0deg) translateY(-6px) scale(1.04);box-shadow:0 22px 34px -12px rgba(0,0,0,.7)}
+.sticker:focus-visible{outline:3px solid #ff7a3d;outline-offset:6px}
+.sticker:active{transform:scale(.97)}
+.sticker svg{flex:none}
+.s-mail{--r:-3deg;background:#ffc857;color:#08131d}.s-mail:hover{color:#08131d}
+.s-gh{--r:-1.5deg;background:#181717;color:#fff}.s-gh:hover{color:#fff}
+.s-in{--r:2.5deg;background:#2f6fe4;color:#fff}.s-in:hover{color:#fff}
+.s-cv{--r:-2deg;background:#c8452a;color:#fff4e0}.s-cv:hover{color:#fff4e0}
+.foot .addr{margin:0;font-size:18px;color:#e6dccb}
+.foot output{color:#5fd6c4;font-weight:700;margin-left:6px}
+
+/* Project detail: full-screen dialog that grows out of the card */
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100dvh;overscroll-behavior:contain;background:#08131d;color:#fff4e0;overflow-y:auto;font-family:Archivo,'Arial Black',Arial,sans-serif}
+.btn{min-height:48px;padding:0 22px;border:0;background:#ffc857;color:#08131d;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.close{position:fixed;z-index:1;top:20px;right:20px}
+.dwrap{display:flex;flex-wrap:wrap;min-height:100%}
+.dart{position:relative;flex:5 1 380px;min-height:280px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:clamp(48px,6vw,88px) clamp(24px,4vw,64px)}
+.dart>.browser{width:min(100%,760px);transform:rotate(-1.5deg)}
+.dart>.phone{width:min(62%,300px);transform:rotate(2deg)}
+.dart>.paper{width:min(78%,440px);transform:rotate(-2deg)}
+.dtxt{flex:6 1 380px;min-width:0;box-sizing:border-box;padding:96px clamp(20px,4vw,64px) 56px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.dtxt h2{margin:0;font-size:clamp(42px,5.4vw,88px);line-height:.9;letter-spacing:-.04em}
+.dtxt p{margin:0;max-width:34em;font-size:20px;line-height:1.5}
+.dtxt .stack{color:#ffc857;font-weight:700}
+.how{font-size:18px;line-height:1.5}
+.how h3{margin:0 0 12px;font-size:22px}
+.how ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:10px}
+/* Extra screens for projects that have them, below the detail */
+.gal{max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,64px) clamp(56px,7vw,96px)}
+.gal h3{margin:0 0 20px;font-size:22px}
+#galimgs{display:flex;flex-direction:column;gap:clamp(20px,3vw,40px)}
+.gal img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 24px 48px -16px rgba(0,0,0,.6)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;font-size:18px;font-weight:700}
+.acts .btn{min-height:56px;padding:0 28px}
+.acts a{display:flex;align-items:center;min-height:44px}
+.acts .next{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.acts .next:hover{color:#ffc857}
+.acts .pos{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:#c9c0ad}
+
+@keyframes blink{50%{opacity:.25}}
+.blink{animation:blink 2.4s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){.sticker{transition:none}.blink,.chrome .bottom svg,.row::before,.row svg,.more,.groups *,.bomb .lid .stk{animation:none!important;transition:none!important}.bar{transition:none}.art>*,.plogo,.filters button,.chrome .logo img{transition:none}.stk{animation:none!important;transition:none!important}.bomb .laptop{transform:perspective(1800px) rotateX(-16deg) rotateY(-24deg);transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<header class="bar" id="bar" inert><a class="me" href="#"><img src="favicon.svg" width="34" height="34" alt=""><span>Oriol Bernal</span></a><nav aria-label="Sections"><a href="#work">Work</a><a href="#tech">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav><i class="prog" aria-hidden="true"></i></header>
+<div class="root flat" id="root">
+
+<main>
+<div id="track" style="position:relative">
+<div class="stage">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7f8c"/><stop offset=".34" stop-color="#ff8a4c"/><stop offset=".7" stop-color="#ffcf6b"/></linearGradient>
+<linearGradient id="twilight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2b45"/><stop offset=".45" stop-color="#7a2f45"/><stop offset=".8" stop-color="#b8412c"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d15"/><stop offset="1" stop-color="#15506a"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#dusk)"/>
+<circle cx="800" cy="450" r="190" fill="#fff0b8" style="transform:translateY(calc(var(--p,0)*620px))"/>
+<rect width="1600" height="900" fill="url(#twilight)" style="opacity:calc(var(--p,0)*4 - .8)"/>
+<rect width="1600" height="900" fill="url(#night)" style="opacity:calc(var(--p,0)*4 - 2.2)"/>
+<!-- Barcelona: Collserola with the Tibidabo, then the city as racks (Sagrada Família, Torre Glòries lit blue and red at night, Colom…). Generated once from proposal 17 in .impeccable/skyline-proposals (js/skylines.js), kept static. -->
+<defs><linearGradient id="hazed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6b" stop-opacity="0"/><stop offset="1" stop-color="#ffcf6b" stop-opacity=".6"/></linearGradient><path id="bcn0" d="M-60 1000L-60 585.9L-50 583L-40 580L-30 576.8L-20 573.6L-10 570.3L0 566.9L10 563.5L20 559.9L30 556.3L40 552.6L50 548.9L60 545.1L70 541.3L80 537.5L90 533.6L100 529.8L110 526L120 522.2L130 518.4L140 514.7L150 511.1L160 507.5L170 504.1L180 500.7L190 497.4L200 494.3L210 491.2L220 488.3L230 485.6L240 483L250 480.5L260 478.2L270 476L280 474L290 472.2L300 470.5L310 468.9L320 467.5L330 466.1L340 464.9L350 463.8L360 462.8L370 461.8L380 460.9L390 460.1L400 459.2L410 458.4L420 457.5L430 456.7L440 455.8L450 454.9L460 453.9L470 452.9L480 452L490 451L500 450L510 449.1L520 448.3L530 447.6L540 447L550 446.7L560 446.5L570 446.6L580 447L590 447.8L600 449L610 450.5L620 452.5L630 454.9L640 457.8L650 461.2L660 464.9L670 469.1L680 473.7L690 478.6L700 483.9L710 489.4L720 495.1L730 501L740 507.1L750 513.1L760 519.2L770 525.3L780 531.3L790 537.2L800 542.9L810 548.4L820 553.7L830 558.8L840 563.7L850 568.3L860 572.6L870 576.7L880 580.6L890 584.2L900 587.6L910 590.7L920 593.6L930 596.4L940 598.9L950 601.3L960 603.5L970 605.6L980 607.5L990 609.4L1000 611L1010 612.6L1020 614.1L1030 615.5L1040 616.8L1050 618L1060 619.2L1070 620.2L1080 621.2L1090 622.2L1100 623.1L1110 623.9L1120 624.7L1130 625.4L1140 626L1150 626.7L1160 627.3L1170 627.8L1180 628.3L1190 628.8L1200 629.2L1210 629.6L1220 630L1230 630.4L1240 630.7L1250 631L1260 631.3L1270 631.5L1280 631.7L1290 631.9L1300 632.1L1310 632.3L1320 632.5L1330 632.6L1340 632.8L1350 632.9L1360 633L1370 633.1L1380 633.2L1390 633.3L1400 633.4L1410 633.4L1420 633.5L1430 633.5L1440 633.6L1450 633.6L1460 633.7L1470 633.7L1480 633.7L1490 633.8L1500 633.8L1510 633.8L1520 633.8L1530 633.9L1540 633.9L1550 633.9L1560 633.9L1570 633.9L1580 633.9L1590 633.9L1600 633.9L1610 634L1620 634L1630 634L1640 634L1650 634L1660 634L1660 634L1660 1000ZM-60 605L-30 605L-30 1000L-60 1000ZM-27 588L14 588L14 1000L-27 1000ZM21 635L55 635L55 1000L21 1000ZM55 625L109 625L109 1000L55 1000ZM115 629L160 629L160 1000L115 1000ZM162 637L210 637L210 1000L162 1000ZM210 621L245 621L245 1000L210 1000ZM248 574L280 574L280 1000L248 1000ZM288 589L334 589L334 1000L288 1000ZM337 617L396 617L396 1000L337 1000ZM397 614L449 614L449 1000L397 1000ZM457 621L491 621L491 1000L457 1000ZM501 615L558 615L558 1000L501 1000ZM568 576L601 576L601 1000L568 1000ZM610 616L645 616L645 1000L610 1000ZM655 563L692 563L692 1000L655 1000ZM699 612L754 612L754 1000L699 1000ZM757 578L800 578L800 1000L757 1000ZM808 596L840 596L840 1000L808 1000ZM845 577L896 577L896 1000L845 1000ZM898 595L949 595L949 1000L898 1000ZM954 557L1013 557L1013 1000L954 1000ZM1018 615L1072 615L1072 1000L1018 1000ZM1080 596L1117 596L1117 1000L1080 1000ZM1119 576L1174 576L1174 1000L1119 1000ZM1180 569L1222 569L1222 1000L1180 1000ZM1224 612L1263 612L1263 1000L1224 1000ZM1268 634L1309 634L1309 1000L1268 1000ZM1310 563L1358 563L1358 1000L1310 1000ZM1360 554L1395 554L1395 1000L1360 1000ZM1402 561L1453 561L1453 1000L1402 1000ZM1454 573L1500 573L1500 1000L1454 1000ZM1505 594L1542 594L1542 1000L1505 1000ZM1550 587L1587 587L1587 1000L1550 1000ZM1591 593L1647 593L1647 1000L1591 1000ZM1652 604L1703 604L1703 1000L1652 1000ZM-60 654L1660 654L1660 1000L-60 1000ZM370.6 430.9L469.4 430.9L469.4 465.5L370.6 465.5ZM369.6 430.9L369.6 419.5L374 412.9L374.8 412.9L379.1 419.5L379.1 430.9ZM460.9 430.9L460.9 419.5L465.2 412.9L466 412.9L470.4 419.5L470.4 430.9ZM389.6 430.9L389.6 389.1L408.6 375.8L431.4 375.8L450.4 389.1L450.4 430.9ZM388.5 400.5L388.8 370.1L391.2 362.5L391.8 362.5L394.2 370.1L394.5 400.5ZM399.9 400.5L400.2 373.9L402.6 366.3L403.2 366.3L405.6 373.9L405.9 400.5ZM434.1 400.5L434.4 373.9L436.8 366.3L437.4 366.3L439.8 373.9L440.1 400.5ZM445.5 400.5L445.8 370.1L448.2 362.5L448.8 362.5L451.2 370.1L451.5 400.5ZM408.6 389.1L408.6 347.3L411.4 347.3L411.4 335.9L419.4 328.3L420.6 328.3L428.6 335.9L428.6 347.3L431.4 347.3L431.4 389.1ZM411.6 347.3L412 335.9L413 331.2L413.4 331.2L414.3 335.9L414.7 347.3ZM425.3 347.3L425.7 335.9L426.6 331.2L427 331.2L428 335.9L428.4 347.3ZM417.1 329.3L417.1 324.5L418.2 324.5L418.5 313.9L421.5 313.9L421.8 324.5L422.9 324.5L422.9 329.3ZM413.9 314.6L426.1 314.6L426.1 316.2L413.9 316.2ZM420.8 313.2L420 313.5L419.2 313.2L418.9 312.4L419.2 311.6L420 311.2L420.8 311.6L421.1 312.4ZM638 322.8L642 322.8L642 465.8L638 465.8ZM638.7 322.8L639.6 198.6L640.4 198.6L641.3 322.8ZM633.7 369.6L646.3 369.6L646.3 372.3L633.7 372.3ZM631 367.2L649 367.2L649 369.6L631 369.6ZM632.8 364.7L647.2 364.7L647.2 367.2L632.8 367.2ZM631 362.2L649 362.2L649 364.7L631 364.7ZM632.8 359.7L647.2 359.7L647.2 362.2L632.8 362.2ZM631 357.3L649 357.3L649 359.7L631 359.7ZM632.8 354.8L647.2 354.8L647.2 357.3L632.8 357.3ZM631 352.3L649 352.3L649 354.8L631 354.8ZM632.8 349.8L647.2 349.8L647.2 352.3L632.8 352.3ZM631 347.4L649 347.4L649 349.8L631 349.8ZM632.8 344.9L647.2 344.9L647.2 347.4L632.8 347.4ZM631 342.4L649 342.4L649 344.9L631 344.9ZM632.8 339.9L647.2 339.9L647.2 342.4L632.8 342.4ZM628.3 336.3L651.7 336.3L651.7 339.9L628.3 339.9ZM631.9 331.8L648.1 331.8L648.1 336.3L631.9 336.3ZM637.3 322.8L642.7 322.8L642.7 331.8L637.3 331.8ZM638.2 276L641.8 276L641.8 277.8L638.2 277.8ZM638.4 240L641.6 240L641.6 241.8L638.4 241.8ZM639.1 369.6L584.2 465.8L583.4 465.8L638.6 369.6ZM641.4 369.6L696.6 465.8L695.8 465.8L640.9 369.6ZM639.1 403.8L600.4 465.8L599.6 465.8L638.6 403.8ZM641.4 403.8L680.4 465.8L679.6 465.8L640.9 403.8Z"/><path id="bcn1" d="M-60 1000L-60 679.4L-50 679.2L-40 679L-30 678.7L-20 678.4L-10 678L0 677.6L10 677.1L20 676.5L30 675.8L40 674.9L50 674L60 672.9L70 671.8L80 670.4L90 669L100 667.4L110 665.7L120 663.8L130 661.9L140 659.8L150 657.7L160 655.5L170 653.3L180 651.1L190 648.9L200 646.8L210 644.7L220 642.9L230 641.2L240 639.6L250 638.4L260 637.3L270 636.6L280 636.2L290 636L300 636.2L310 636.6L320 637.3L330 638.4L340 639.6L350 641.2L360 642.9L370 644.7L380 646.8L390 648.9L400 651.1L410 653.3L420 655.5L430 657.7L440 659.8L450 661.9L460 663.8L470 665.7L480 667.4L490 669L500 670.4L510 671.8L520 672.9L530 674L540 674.9L550 675.8L560 676.5L570 677.1L580 677.6L590 678L600 678.4L610 678.7L620 679L620 679L620 1000ZM190.6 653.7L190.6 653.7L199.6 634.9L203.2 609.7L205 564.7L206.8 519.7L207.9 480.1L210.8 480.1L211.1 519.7L211.5 564.7L213.3 606.1L217.6 631.3L226.6 642.1L233.8 653.7ZM208.4 480.1L209.1 400.9L209.7 400.9L210.2 480.1ZM211.6 492.4L209.6 490.4L206.4 488.8L202.4 487.7L197.9 487.3L193.4 487.7L189.4 488.7L186.2 490.3L184.1 492.3L183.4 494.5L184.1 496.8L186.2 498.8L189.4 500.4L193.4 501.4L197.9 501.7L202.4 501.4L206.4 500.3L209.6 498.7L211.6 496.7L216.7 498L214 501.3L209.6 503.9L204.1 505.6L198 506.2L191.8 505.7L186.2 504L181.8 501.4L179 498.2L178 494.5L179 490.9L181.8 487.6L186.2 485L191.8 483.4L198 482.8L204.1 483.4L209.6 485.1L214 487.8L216.7 491.1ZM484.9 688L484.9 547L481.9 547L481.9 535.6L485.7 535.6L485.7 524.2L484.2 524.2L498.6 501.4L498 501.4L498 493.8L499.2 493.8L499.2 501.4L498.6 501.4L513 524.2L511.5 524.2L511.5 535.6L515.3 535.6L515.3 547L512.3 547L512.3 688ZM583.7 688L583.7 547L580.7 547L580.7 535.6L584.5 535.6L584.5 524.2L583 524.2L597.4 501.4L596.8 501.4L596.8 493.8L598 493.8L598 501.4L597.4 501.4L611.8 524.2L610.3 524.2L610.3 535.6L614.1 535.6L614.1 547L611.1 547L611.1 688ZM-60 674L-34 674L-34 1000L-60 1000ZM-26 656L2 656L2 1000L-26 1000ZM12 677L46 677L46 1000L12 1000ZM47 666L80 666L80 1000L47 1000ZM87 671L122 671L122 1000L87 1000ZM127 679L167 679L167 1000L127 1000ZM168 662L202 662L202 1000L168 1000ZM210 671L239 671L239 1000L210 1000ZM243 658L280 658L280 1000L243 1000ZM288 658L330 658L330 1000L288 1000ZM333 654L362 654L362 1000L333 1000ZM366 661L400 661L400 1000L366 1000ZM410 656L448 656L448 1000L410 1000ZM457 673L488 673L488 1000L457 1000ZM496 657L531 657L531 1000L496 1000ZM540 659L578 659L578 1000L540 1000ZM588 652L622 652L622 1000L588 1000ZM631 676L662 676L662 1000L631 1000ZM667 665L697 665L697 1000L667 1000ZM701 675L728 675L728 1000L701 1000ZM733 664L762 664L762 1000L733 1000ZM768 654L810 654L810 1000L768 1000ZM814 656L847 656L847 1000L814 1000ZM852 665L890 665L890 1000L852 1000ZM895 673L930 673L930 1000L895 1000ZM938 666L967 666L967 1000L938 1000ZM972 652L1013 652L1013 1000L972 1000ZM1018 676L1046 676L1046 1000L1018 1000ZM1048 660L1089 660L1089 1000L1048 1000ZM1095 650L1131 650L1131 1000L1095 1000ZM1141 657L1169 657L1169 1000L1141 1000ZM1171 670L1208 670L1208 1000L1171 1000ZM1214 663L1253 663L1253 1000L1214 1000ZM1257 655L1296 655L1296 1000L1257 1000ZM1298 662L1335 662L1335 1000L1298 1000ZM1339 673L1368 673L1368 1000L1339 1000ZM1371 665L1412 665L1412 1000L1371 1000ZM1418 650L1457 650L1457 1000L1418 1000ZM1457 663L1494 663L1494 1000L1457 1000ZM1498 667L1540 667L1540 1000L1498 1000ZM1542 666L1583 666L1583 1000L1542 1000ZM1583 673L1622 673L1622 1000L1583 1000ZM1626 675L1660 675L1660 1000L1626 1000ZM-60 680L1660 680L1660 1000L-60 1000ZM8 688L10.6 628L18.4 570.8L31.4 518.8L52.2 472L75.6 440.8L96.4 425.2L106.8 421.3L112 422.6L113.3 524L114.6 688ZM635 688L635 570L645 560L875 560L885 570L885 688ZM638.5 688L639 573L640.5 514.1L643.5 479.4L646.8 455.3L647.8 451.3L645 445.9L644.3 437.9L648.5 425.9L649.1 425.9L649.1 412.5L650.9 412.5L650.9 425.9L651.5 425.9L655.8 437.9L655 445.9L652.3 451.3L653.3 455.3L656.5 479.4L659.5 514.1L661 573L661.5 688ZM647.3 417.3L652.8 417.3L652.8 420L647.3 420ZM659.8 688L660.3 567.5L661.8 505.6L664.8 469.1L668 443.8L669 439.5L666.3 433.9L665.5 425.5L669.8 412.8L670.4 412.8L670.4 398.8L672.1 398.8L672.1 412.8L672.8 412.8L677 425.5L676.3 433.9L673.5 439.5L674.5 443.8L677.8 469.1L680.8 505.6L682.3 567.5L682.8 688ZM668.5 403.8L674 403.8L674 406.6L668.5 406.6ZM681 688L681.5 567.5L683 505.6L686 469.1L689.3 443.8L690.3 439.5L687.5 433.9L686.8 425.5L691 412.8L691.6 412.8L691.6 398.8L693.4 398.8L693.4 412.8L694 412.8L698.3 425.5L697.5 433.9L694.8 439.5L695.8 443.8L699 469.1L702 505.6L703.5 567.5L704 688ZM689.8 403.8L695.3 403.8L695.3 406.6L689.8 406.6ZM702.3 688L702.8 573L704.3 514.1L707.3 479.4L710.5 455.3L711.5 451.3L708.8 445.9L708 437.9L712.3 425.9L712.9 425.9L712.9 412.5L714.6 412.5L714.6 425.9L715.3 425.9L719.5 437.9L718.8 445.9L716 451.3L717 455.3L720.3 479.4L723.3 514.1L724.8 573L725.3 688ZM711 417.3L716.5 417.3L716.5 420L711 420ZM794.8 688L795.3 581.6L796.8 527.5L799.8 495.5L803 473.4L804 469.7L801.3 464.8L800.5 457.4L804.8 446.3L805.4 446.3L805.4 434L807.1 434L807.1 446.3L807.8 446.3L812 457.4L811.3 464.8L808.5 469.7L809.5 473.4L812.8 495.5L815.8 527.5L817.3 581.6L817.8 688ZM803.5 438.4L809 438.4L809 440.9L803.5 440.9ZM816 688L816.5 573L818 514.1L821 479.4L824.3 455.3L825.3 451.3L822.5 445.9L821.8 437.9L826 425.9L826.6 425.9L826.6 412.5L828.4 412.5L828.4 425.9L829 425.9L833.3 437.9L832.5 445.9L829.8 451.3L830.8 455.3L834 479.4L837 514.1L838.5 573L839 688ZM824.8 417.3L830.3 417.3L830.3 420L824.8 420ZM837.3 688L837.8 573L839.3 514.1L842.3 479.4L845.5 455.3L846.5 451.3L843.8 445.9L843 437.9L847.3 425.9L847.9 425.9L847.9 412.5L849.6 412.5L849.6 425.9L850.3 425.9L854.5 437.9L853.8 445.9L851 451.3L852 455.3L855.3 479.4L858.3 514.1L859.8 573L860.3 688ZM846 417.3L851.5 417.3L851.5 420L846 420ZM858.5 688L859 581.6L860.5 527.5L863.5 495.5L866.8 473.4L867.8 469.7L865 464.8L864.3 457.4L868.5 446.3L869.1 446.3L869.1 434L870.9 434L870.9 446.3L871.5 446.3L875.8 457.4L875 464.8L872.3 469.7L873.3 473.4L876.5 495.5L879.5 527.5L881 581.6L881.5 688ZM867.3 438.4L872.8 438.4L872.8 440.9L867.3 440.9ZM790 688L791.5 505L798 405L804 357.5L811 357.5L817 405L823.5 505L825 688ZM808.6 340.9L812.3 336.8L810.5 342L815.7 340.3L811.6 343.9L817 345L811.6 346.1L815.7 349.8L810.5 348L812.3 353.2L808.6 349.1L807.5 354.5L806.4 349.1L802.8 353.2L804.5 348L799.3 349.8L803.4 346.1L798 345L803.4 343.9L799.3 340.3L804.5 342L802.8 336.8L806.4 340.9L807.5 335.5ZM716.3 688L717.5 512.5L722 427.5L727 377.5L728.5 366.3L736.5 366.3L738 377.5L743 427.5L747.5 512.5L748.8 688ZM728.5 367.5L721.5 353.8L723.5 343.8L729.5 353L732.5 342.5L735.5 353L741.5 343.8L743.5 353.8L736.5 367.5ZM771.3 688L772.5 512.5L777 427.5L782 377.5L783.5 366.3L791.5 366.3L793 377.5L798 427.5L802.5 512.5L803.8 688ZM783.5 367.5L776.5 353.8L778.5 343.8L784.5 353L787.5 342.5L790.5 353L796.5 343.8L798.5 353.8L791.5 367.5ZM735 688L736.8 676.4L735.1 667.8L736.9 659.2L735.3 650.6L737 641.9L735.4 633.3L737.2 624.7L735.6 616.1L737.3 607.5L735.7 598.9L737.4 590.3L735.8 581.7L737.6 573.1L736 564.4L737.7 555.8L736.1 547.2L737.9 538.6L736.3 530L738 521.3L737 512.5L738.8 503.8L737.8 495L739.5 486.3L738.5 477.5L740.3 468.8L739.3 460L741 451.3L740 442.5L741.8 433.1L741.6 423.8L743.3 414.4L743.1 405L744.9 395.6L744.7 386.3L746.4 376.9L746.3 367.5L748 359.2L748.3 350.8L750.1 342.5L750.4 334.2L752.2 325.8L752.5 317.5L754.3 307.5L755.3 297.5L764.8 297.5L765.8 307.5L767.5 317.5L767.8 325.8L769.6 334.2L769.9 342.5L771.7 350.8L772 359.2L773.8 367.5L773.6 376.9L775.3 386.3L775.1 395.6L776.9 405L776.7 414.4L778.4 423.8L778.3 433.1L780 442.5L779 451.3L780.8 460L779.8 468.8L781.5 477.5L780.5 486.3L782.3 495L781.3 503.8L783 512.5L782 521.3L783.8 530L782.1 538.6L783.9 547.2L782.3 555.8L784 564.4L782.4 573.1L784.2 581.7L782.6 590.3L784.3 598.9L782.7 607.5L784.4 616.1L782.8 624.7L784.6 633.3L783 641.9L784.7 650.6L783.1 659.2L784.9 667.8L783.3 676.4L785 688ZM755.3 248.8L764.8 248.8L764.8 300L755.3 300ZM743.1 266.3L776.9 266.3L776.9 276.3L743.1 276.3ZM898.2 688L898.2 488L898.3 477L898.7 465.9L899.3 454.9L900.2 443.8L901.3 432.8L902.7 421.8L904.5 410.7L906.6 399.7L909.2 388.6L912.2 377.6L916.1 366.6L920.9 355.5L927.6 344.5L945 333.4L945 333.4L962.4 344.5L969.1 355.5L973.9 366.6L977.8 377.6L980.8 388.6L983.4 399.7L985.5 410.7L987.3 421.8L988.7 432.8L989.8 443.8L990.7 454.9L991.3 465.9L991.7 477L991.8 488L991.8 688ZM1112 372L1188 372L1188 688L1112 688ZM1112 366L1116 366L1116 372L1112 372ZM1184 366L1188 366L1188 372L1184 372ZM1138 367L1162 367L1162 372L1138 372ZM1200 380L1272 380L1272 688L1200 688ZM1205 372L1267 372L1267 380L1205 380ZM1322.2 688L1322.2 667L1330 667L1330 654L1337.8 654L1337.8 648.8L1452.2 648.8L1452.2 654L1460 654L1460 667L1467.8 667L1467.8 688ZM1360.7 654L1360.7 584.3L1356.5 584.3L1356.5 579.1L1433.5 579.1L1433.5 584.3L1429.3 584.3L1429.3 654ZM1363.8 651.4L1344 651.4L1345.1 635.8L1351.3 624.9L1356.5 619.7L1363.8 619.7ZM1426.2 619.7L1433.5 619.7L1438.7 624.9L1444.9 635.8L1446 651.4L1426.2 651.4ZM1373.2 579.1L1376.3 570.8L1379.4 559.4L1410.6 559.4L1413.7 570.8L1416.8 579.1ZM1386.7 568.2L1371.1 562.5L1366.9 545.8L1373.2 552.1L1383.6 552.1L1386.7 557.8ZM1403.3 557.8L1406.4 552.1L1416.8 552.1L1423.1 545.8L1418.9 562.5L1403.3 568.2ZM1384.6 560.4L1385.1 511L1383.6 508.4L1387.2 505.8L1387.7 451.2L1402.3 451.2L1402.8 505.8L1406.4 508.4L1404.9 511L1405.4 560.4ZM1387.2 451.2L1383.6 443.4L1378.9 432.5L1381.5 428.3L1408.5 428.3L1411.1 432.5L1406.4 443.4L1402.8 451.2ZM1383 428.3L1383 413.8L1384.6 413.8L1384.6 408.6L1387.7 403.4L1391.9 401.3L1398.1 401.3L1402.3 403.4L1405.4 408.6L1405.4 413.8L1407 413.8L1407 428.3ZM1390.1 402.3L1390.8 380.5L1392.1 376.3L1397.9 376.3L1399.2 380.5L1399.9 402.3ZM1397.6 374.6L1396 375.7L1394 375.7L1392.4 374.6L1391.8 372.7L1392.4 370.8L1394 369.6L1396 369.6L1397.6 370.8L1398.2 372.7ZM1397.1 378.9L1410.1 370.1L1411.1 372.2L1398.1 382Z"/><path id="bcn2" d="M-60 220H1660M-60 228H1660M-60 236H1660M-60 244H1660M-60 252H1660M-60 260H1660M-60 268H1660M-60 276H1660M-60 284H1660M-60 292H1660M-60 300H1660M-60 308H1660M-60 316H1660M-60 324H1660M-60 332H1660M-60 340H1660M-60 348H1660M-60 356H1660M-60 364H1660M-60 372H1660M-60 380H1660M-60 388H1660M-60 396H1660M-60 404H1660M-60 412H1660M-60 420H1660M-60 428H1660M-60 436H1660M-60 444H1660M-60 452H1660M-60 460H1660M-60 468H1660M-60 476H1660M-60 484H1660M-60 492H1660M-60 500H1660M-60 508H1660M-60 516H1660M-60 524H1660M-60 532H1660M-60 540H1660M-60 548H1660M-60 556H1660M-60 564H1660M-60 572H1660M-60 580H1660M-60 588H1660M-60 596H1660M-60 604H1660M-60 612H1660M-60 620H1660M-60 628H1660M-60 636H1660M-60 644H1660M-60 652H1660M-60 660H1660M-60 668H1660M-60 676H1660M-60 684H1660M-60 692H1660M-60 700H1660M-60 708H1660M-60 716H1660M-60 724H1660M-60 732H1660M-60 740H1660M-60 748H1660M-60 756H1660M-60 764H1660M-60 772H1660M-60 780H1660M-60 788H1660M-60 796H1660M-60 804H1660M-60 812H1660M-60 820H1660M-60 828H1660M-60 836H1660M-60 844H1660M-60 852H1660M-60 860H1660M-60 868H1660M-60 876H1660M-60 884H1660M-60 892H1660M-60 900H1660M-60 908H1660M-60 916H1660M-60 924H1660M-60 932H1660M-60 940H1660M-60 948H1660M-60 956H1660M-60 964H1660M-60 972H1660M-60 980H1660M-60 988H1660M-60 996H1660"/></defs>
+<g style="transform-origin:800px 900px;transform:scale(calc(1 + var(--p,0)*0.05))"><use href="#bcn0" fill="#dc8462"/><use href="#bcn0" fill="#7a3858" style="opacity:calc(var(--p,0)*4 - .8)"/><use href="#bcn0" fill="#0d2e40" style="opacity:calc(var(--p,0)*4 - 2.2)"/><rect x="-60" y="520" width="1720" height="140" fill="url(#hazed)" style="opacity:calc(1 - var(--p,0)*2.5)"/></g><g style="transform-origin:800px 900px;transform:scale(calc(1 + var(--p,0)*0.09))"><g transform="translate(800 680) scale(.86) translate(-800 -680)"><clipPath id="grack"><use href="#bcn1"/></clipPath><use href="#bcn1" fill="#d0704b"/><use href="#bcn1" fill="#5e2746" style="opacity:calc(var(--p,0)*4 - .8)"/><use href="#bcn1" fill="#133a50" style="opacity:calc(var(--p,0)*4 - 2.2)"/><g clip-path="url(#grack)"><use href="#bcn2" stroke="#c2643f" stroke-width="2"/><use href="#bcn2" stroke="#6e2f4f" stroke-width="2" style="opacity:calc(var(--p,0)*4 - .8)"/><use href="#bcn2" stroke="#1d4a62" stroke-width="2" style="opacity:calc(var(--p,0)*4 - 2.2)"/></g><defs><linearGradient id="agb" gradientUnits="userSpaceOnUse" x1="0" y1="334" x2="0" y2="680"><stop offset="0" stop-color="#6f7dff"/><stop offset=".35" stop-color="#3355ff"/><stop offset=".68" stop-color="#3a40f2"/><stop offset=".8" stop-color="#b42478"/><stop offset=".9" stop-color="#ff2a4a"/></linearGradient>
+    <clipPath id="agc"><path d="M898.2 688L898.2 488L898.3 477L898.7 465.9L899.3 454.9L900.2 443.8L901.3 432.8L902.7 421.8L904.5 410.7L906.6 399.7L909.2 388.6L912.2 377.6L916.1 366.6L920.9 355.5L927.6 344.5L945 333.4L945 333.4L962.4 344.5L969.1 355.5L973.9 366.6L977.8 377.6L980.8 388.6L983.4 399.7L985.5 410.7L987.3 421.8L988.7 432.8L989.8 443.8L990.7 454.9L991.3 465.9L991.7 477L991.8 488L991.8 688Z"/></clipPath><filter id="agblur" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="12"/></filter><filter id="agsoft"><feGaussianBlur stdDeviation="3.8"/></filter></defs>
+    <g style="opacity:calc(var(--p,0)*4 - 1.2)">
+      <path d="M898.2 688L898.2 488L898.3 477L898.7 465.9L899.3 454.9L900.2 443.8L901.3 432.8L902.7 421.8L904.5 410.7L906.6 399.7L909.2 388.6L912.2 377.6L916.1 366.6L920.9 355.5L927.6 344.5L945 333.4L945 333.4L962.4 344.5L969.1 355.5L973.9 366.6L977.8 377.6L980.8 388.6L983.4 399.7L985.5 410.7L987.3 421.8L988.7 432.8L989.8 443.8L990.7 454.9L991.3 465.9L991.7 477L991.8 488L991.8 688Z" fill="#3a4dff" opacity=".55" filter="url(#agblur)"/>
+      <path d="M898.2 688L898.2 488L898.3 477L898.7 465.9L899.3 454.9L900.2 443.8L901.3 432.8L902.7 421.8L904.5 410.7L906.6 399.7L909.2 388.6L912.2 377.6L916.1 366.6L920.9 355.5L927.6 344.5L945 333.4L945 333.4L962.4 344.5L969.1 355.5L973.9 366.6L977.8 377.6L980.8 388.6L983.4 399.7L985.5 410.7L987.3 421.8L988.7 432.8L989.8 443.8L990.7 454.9L991.3 465.9L991.7 477L991.8 488L991.8 688Z" fill="url(#agb)"/>
+      <g clip-path="url(#agc)"><g fill="#ff2a4a" opacity=".9" filter="url(#agsoft)"><ellipse cx="931" cy="410" rx="17" ry="22"/><ellipse cx="967" cy="466" rx="14" ry="19"/><ellipse cx="921" cy="528" rx="14" ry="17"/><ellipse cx="964" cy="566" rx="24" ry="12"/></g></g>
+      <g opacity=".55"><g style="opacity:calc(var(--p,0)*4 - -10)"><path d="M904.2 670.4h3.6M912.4 670.4h3.6M928.7 670.4h3.6M936.8 670.4h3.6M945.0 670.4h3.6M969.5 670.4h3.6M977.6 670.4h3.6M904.2 661.8h3.6M912.4 661.8h3.6M936.8 661.8h3.6M945.0 661.8h3.6M953.2 661.8h3.6M969.5 661.8h3.6M977.6 661.8h3.6M985.8 661.8h3.6M912.4 653.1h3.6M920.5 653.1h3.6M945.0 653.1h3.6M953.2 653.1h3.6M977.6 653.1h3.6M985.8 653.1h3.6M912.4 644.5h3.6M920.5 644.5h3.6M928.7 644.5h3.6M945.0 644.5h3.6M953.2 644.5h3.6M961.3 644.5h3.6M985.8 644.5h3.6M920.5 635.8h3.6M928.7 635.8h3.6M953.2 635.8h3.6M961.3 635.8h3.6M969.5 635.8h3.6M985.8 635.8h3.6M904.2 627.2h3.6M928.7 627.2h3.6M936.8 627.2h3.6M961.3 627.2h3.6M969.5 627.2h3.6M904.2 618.6h3.6M912.4 618.6h3.6M928.7 618.6h3.6M936.8 618.6h3.6M945.0 618.6h3.6M961.3 618.6h3.6M969.5 618.6h3.6M977.6 618.6h3.6M904.2 609.9h3.6M912.4 609.9h3.6M936.8 609.9h3.6M945.0 609.9h3.6M969.5 609.9h3.6M977.6 609.9h3.6M985.8 609.9h3.6M904.2 601.3h3.6M912.4 601.3h3.6M920.5 601.3h3.6M945.0 601.3h3.6M953.2 601.3h3.6M977.6 601.3h3.6M985.8 601.3h3.6M912.4 592.6h3.6M920.5 592.6h3.6M928.7 592.6h3.6M945.0 592.6h3.6M953.2 592.6h3.6M961.3 592.6h3.6M977.6 592.6h3.6M985.8 592.6h3.6M920.5 584.0h3.6M928.7 584.0h3.6M953.2 584.0h3.6M961.3 584.0h3.6M985.8 584.0h3.6M904.2 575.4h3.6M920.5 575.4h3.6M928.7 575.4h3.6M936.8 575.4h3.6M961.3 575.4h3.6M969.5 575.4h3.6M904.2 566.7h3.6M928.7 566.7h3.6M936.8 566.7h3.6M945.0 566.7h3.6M961.3 566.7h3.6M969.5 566.7h3.6M977.6 566.7h3.6M904.2 558.1h3.6M912.4 558.1h3.6M936.8 558.1h3.6M945.0 558.1h3.6M969.5 558.1h3.6M977.6 558.1h3.6M904.2 549.4h3.6M912.4 549.4h3.6M920.5 549.4h3.6M936.8 549.4h3.6M945.0 549.4h3.6M953.2 549.4h3.6M977.6 549.4h3.6M985.8 549.4h3.6M912.4 540.8h3.6M920.5 540.8h3.6M945.0 540.8h3.6M953.2 540.8h3.6M961.3 540.8h3.6M977.6 540.8h3.6M985.8 540.8h3.6M920.5 532.2h3.6M928.7 532.2h3.6M953.2 532.2h3.6M961.3 532.2h3.6M985.8 532.2h3.6M904.2 523.5h3.6M920.5 523.5h3.6M928.7 523.5h3.6M936.8 523.5h3.6M953.2 523.5h3.6M961.3 523.5h3.6M969.5 523.5h3.6M904.2 514.9h3.6M928.7 514.9h3.6M936.8 514.9h3.6M961.3 514.9h3.6M969.5 514.9h3.6M977.6 514.9h3.6M904.2 506.2h3.6M912.4 506.2h3.6M936.8 506.2h3.6M945.0 506.2h3.6M969.5 506.2h3.6M977.6 506.2h3.6M904.2 497.6h3.6M912.4 497.6h3.6M920.5 497.6h3.6M936.8 497.6h3.6M945.0 497.6h3.6M953.2 497.6h3.6M969.5 497.6h3.6M977.6 497.6h3.6M985.8 497.6h3.6M912.4 489.0h3.6M920.5 489.0h3.6M945.0 489.0h3.6M953.2 489.0h3.6M977.6 489.0h3.6M985.8 489.0h3.6M912.4 480.3h3.6M920.5 480.3h3.6M928.7 480.3h3.6M953.2 480.3h3.6M961.3 480.3h3.6M985.8 480.3h3.6M920.5 471.7h3.6M928.7 471.7h3.6M936.8 471.7h3.6M953.2 471.7h3.6M961.3 471.7h3.6M969.5 471.7h3.6M928.7 463.0h3.6M936.8 463.0h3.6M961.3 463.0h3.6M969.5 463.0h3.6M912.4 454.4h3.6M928.7 454.4h3.6M936.8 454.4h3.6M945.0 454.4h3.6M969.5 454.4h3.6M977.6 454.4h3.6M912.4 445.8h3.6M936.8 445.8h3.6M945.0 445.8h3.6M953.2 445.8h3.6M969.5 445.8h3.6M977.6 445.8h3.6M912.4 437.1h3.6M920.5 437.1h3.6M945.0 437.1h3.6M953.2 437.1h3.6M977.6 437.1h3.6M912.4 428.5h3.6M920.5 428.5h3.6M928.7 428.5h3.6M945.0 428.5h3.6M953.2 428.5h3.6M961.3 428.5h3.6M920.5 419.8h3.6M928.7 419.8h3.6M953.2 419.8h3.6M961.3 419.8h3.6M969.5 419.8h3.6M928.7 411.2h3.6M936.8 411.2h3.6M961.3 411.2h3.6M969.5 411.2h3.6M912.4 402.6h3.6M928.7 402.6h3.6M936.8 402.6h3.6M945.0 402.6h3.6M961.3 402.6h3.6M969.5 402.6h3.6M977.6 402.6h3.6M936.8 393.9h3.6M945.0 393.9h3.6M969.5 393.9h3.6M920.5 385.3h3.6M945.0 385.3h3.6M953.2 385.3h3.6M920.5 376.6h3.6M928.7 376.6h3.6M945.0 376.6h3.6M953.2 376.6h3.6M961.3 376.6h3.6M928.7 368.0h3.6M953.2 368.0h3.6M961.3 368.0h3.6M928.7 359.4h3.6M936.8 359.4h3.6M961.3 359.4h3.6M928.7 350.7h3.6M936.8 350.7h3.6M945.0 350.7h3.6M961.3 350.7h3.6" stroke="#c9d3ff" stroke-width="4.3"/><path class="blink" d="M920.5 670.4h3.6M953.2 670.4h3.6M961.3 670.4h3.6M985.8 670.4h3.6M920.5 661.8h3.6M928.7 661.8h3.6M961.3 661.8h3.6M904.2 653.1h3.6M928.7 653.1h3.6M936.8 653.1h3.6M961.3 653.1h3.6M969.5 653.1h3.6M904.2 644.5h3.6M936.8 644.5h3.6M969.5 644.5h3.6M977.6 644.5h3.6M904.2 635.8h3.6M912.4 635.8h3.6M936.8 635.8h3.6M945.0 635.8h3.6M977.6 635.8h3.6M912.4 627.2h3.6M920.5 627.2h3.6M945.0 627.2h3.6M953.2 627.2h3.6M977.6 627.2h3.6M985.8 627.2h3.6M920.5 618.6h3.6M953.2 618.6h3.6M985.8 618.6h3.6M920.5 609.9h3.6M928.7 609.9h3.6M953.2 609.9h3.6M961.3 609.9h3.6M928.7 601.3h3.6M936.8 601.3h3.6M961.3 601.3h3.6M969.5 601.3h3.6M904.2 592.6h3.6M936.8 592.6h3.6M969.5 592.6h3.6M904.2 584.0h3.6M912.4 584.0h3.6M936.8 584.0h3.6M945.0 584.0h3.6M969.5 584.0h3.6M977.6 584.0h3.6M912.4 575.4h3.6M945.0 575.4h3.6M953.2 575.4h3.6M977.6 575.4h3.6M985.8 575.4h3.6M912.4 566.7h3.6M920.5 566.7h3.6M953.2 566.7h3.6M985.8 566.7h3.6M920.5 558.1h3.6M928.7 558.1h3.6M953.2 558.1h3.6M961.3 558.1h3.6M985.8 558.1h3.6M928.7 549.4h3.6M961.3 549.4h3.6M969.5 549.4h3.6M904.2 540.8h3.6M928.7 540.8h3.6M936.8 540.8h3.6M969.5 540.8h3.6M904.2 532.2h3.6M912.4 532.2h3.6M936.8 532.2h3.6M945.0 532.2h3.6M969.5 532.2h3.6M977.6 532.2h3.6M912.4 523.5h3.6M945.0 523.5h3.6M977.6 523.5h3.6M985.8 523.5h3.6M912.4 514.9h3.6M920.5 514.9h3.6M945.0 514.9h3.6M953.2 514.9h3.6M985.8 514.9h3.6M920.5 506.2h3.6M928.7 506.2h3.6M953.2 506.2h3.6M961.3 506.2h3.6M985.8 506.2h3.6M928.7 497.6h3.6M961.3 497.6h3.6M904.2 489.0h3.6M928.7 489.0h3.6M936.8 489.0h3.6M961.3 489.0h3.6M969.5 489.0h3.6M904.2 480.3h3.6M936.8 480.3h3.6M945.0 480.3h3.6M969.5 480.3h3.6M977.6 480.3h3.6M912.4 471.7h3.6M945.0 471.7h3.6M977.6 471.7h3.6M912.4 463.0h3.6M920.5 463.0h3.6M945.0 463.0h3.6M953.2 463.0h3.6M977.6 463.0h3.6M920.5 454.4h3.6M953.2 454.4h3.6M961.3 454.4h3.6M920.5 445.8h3.6M928.7 445.8h3.6M961.3 445.8h3.6M928.7 437.1h3.6M936.8 437.1h3.6M961.3 437.1h3.6M969.5 437.1h3.6M936.8 428.5h3.6M969.5 428.5h3.6M977.6 428.5h3.6M912.4 419.8h3.6M936.8 419.8h3.6M945.0 419.8h3.6M977.6 419.8h3.6M912.4 411.2h3.6M920.5 411.2h3.6M945.0 411.2h3.6M953.2 411.2h3.6M977.6 411.2h3.6M920.5 402.6h3.6M953.2 402.6h3.6M920.5 393.9h3.6M928.7 393.9h3.6M953.2 393.9h3.6M961.3 393.9h3.6M928.7 385.3h3.6M936.8 385.3h3.6M961.3 385.3h3.6M969.5 385.3h3.6M936.8 376.6h3.6M969.5 376.6h3.6M936.8 368.0h3.6M945.0 368.0h3.6M945.0 359.4h3.6M953.2 359.4h3.6M953.2 350.7h3.6" stroke="#c9d3ff" stroke-width="4.3"/></g></g>
+    </g></g><rect x="-60" y="590" width="1720" height="110" fill="url(#hazed)" style="opacity:calc(1 - var(--p,0)*2.5)"/></g>
+<g style="transform-origin:800px 900px;transform:scale(calc(1 + var(--p,0)*.4))">
+<path data-city="mid.cables" fill="none" stroke="#0e2c3d" stroke-width="3"/>
+<path data-city="mid.body" fill="#0e2c3d"/>
+<path data-city="mid.slots" stroke="#245268" stroke-width="2"/>
+<path data-city="mid.on" stroke="#ffc857" stroke-width="6"/>
+<path class="blink" data-city="mid.off" stroke="#ff7a3d" stroke-width="6"/>
+</g>
+<g style="transform-origin:800px 900px;transform:scale(calc(1 + var(--p,0)*1.1))">
+<path data-city="near.body" fill="#071420"/>
+<path data-city="near.slots" stroke="#16323f" stroke-width="3"/>
+<path class="blink" data-city="near.on" stroke="#5fd6c4" stroke-width="7"/>
+</g>
+</svg>
+<div class="dark" aria-hidden="true"></div>
+<div class="mask"><h1 class="disp">ORIOL<br>BERNAL</h1></div>
+<div class="chrome">
+  <div class="top"><a class="logo" href="#about" aria-label="Oriol Bernal, home"><img src="logo.svg" width="64" height="64" alt=""></a><nav aria-label="Sections"><a href="#work">Work</a><a href="#tech">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav></div>
+  <div class="bottom"><span><svg class="ant" viewBox="0 0 48 42" aria-hidden="true" focusable="false"><path class="mast" d="M24 17 16 40M24 17l8 23M19.5 31h9"/><circle class="tip" cx="24" cy="14" r="3.5"/><g class="waves"><path d="M19 9a7 7 0 0 0 0 10M29 9a7 7 0 0 1 0 10"/><path d="M14.8 4.8a13 13 0 0 0 0 18.4M33.2 4.8a13 13 0 0 1 0 18.4"/></g></svg>Telecommunications engineer</span><a href="#work"><span>Scroll</span> <svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 1v19M1 13l7 7 7-7"/></svg></a></div>
+</div>
+</div>
+
+<div class="zoom"></div>
+
+<div style="position:relative">
+<section class="scene intro" id="about">
+  <h2 class="disp" data-s><span class="dt">Hi!&nbsp;I’m Oriol.</span><svg class="doodle coffee" viewBox="5 5 111 134" aria-hidden="true" focusable="false">
+    <g class="wisps"><path pathLength="1" d="M42 62c-9-10 9-16 0-26s9-16 0-26"/><path pathLength="1" d="M60 60c-9-10 9-16 0-26s9-16 0-28"/><path pathLength="1" d="M78 62c-9-10 9-16 0-26s9-16 0-26"/></g>
+    <path class="body" d="M18 74h76v20a30 30 0 0 1-30 30H48a30 30 0 0 1-30-30z"/><path class="handle" d="M94 80h6a12 12 0 0 1 0 24h-8"/><path class="plate" d="M8 136h96"/>
+  </svg></h2>
+  <p>Responsible, proactive and well-organised, with the ability to learn quickly and adapt to new environments. Strong team-working skills, initiative and a positive attitude towards new challenges. Committed to continuous learning, personal development and delivering high-quality work.</p>
+</section>
+
+<section class="scene work" id="work">
+  <h2 class="disp"><span class="dt">Where&nbsp;I’ve worked</span><svg class="doodle kbd" viewBox="2 4 124 118" aria-hidden="true" focusable="false">
+    <path class="cable" d="M110 16c0-10-14-12-22-6S70 30 60 56"/>
+    <rect class="gold" x="94" y="10" width="32" height="44" rx="16"/><path class="click" d="M94 26a16 16 0 0 1 16-16v16z"/><path d="M110 12v14" stroke="#08131d" stroke-width="2.5"/>
+    <rect class="gold" x="2" y="62" width="122" height="60" rx="8"/><rect class="key" x="11" y="70" width="10" height="9" rx="2"/><rect class="key" x="24.5" y="70" width="10" height="9" rx="2"/><rect class="key" x="38" y="70" width="10" height="9" rx="2"/><rect class="key" x="51.5" y="70" width="10" height="9" rx="2"/><rect class="key" x="65" y="70" width="10" height="9" rx="2"/><rect class="key" x="78.5" y="70" width="10" height="9" rx="2"/><rect class="key" x="92" y="70" width="10" height="9" rx="2"/><rect class="key" x="105.5" y="70" width="10" height="9" rx="2"/><rect class="key" x="11" y="83" width="10" height="9" rx="2"/><rect class="key" x="24.5" y="83" width="10" height="9" rx="2"/><rect class="key" x="38" y="83" width="10" height="9" rx="2"/><rect class="key" x="51.5" y="83" width="10" height="9" rx="2"/><rect class="key" x="65" y="83" width="10" height="9" rx="2"/><rect class="key" x="78.5" y="83" width="10" height="9" rx="2"/><rect class="key" x="92" y="83" width="10" height="9" rx="2"/><rect class="key" x="105.5" y="83" width="10" height="9" rx="2"/><rect class="key" x="11" y="96" width="10" height="9" rx="2"/><rect class="key" x="24.5" y="96" width="10" height="9" rx="2"/><rect class="key" x="38" y="96" width="10" height="9" rx="2"/><rect class="key" x="51.5" y="96" width="10" height="9" rx="2"/><rect class="key" x="65" y="96" width="10" height="9" rx="2"/><rect class="key" x="78.5" y="96" width="10" height="9" rx="2"/><rect class="key" x="92" y="96" width="10" height="9" rx="2"/><rect class="key" x="105.5" y="96" width="10" height="9" rx="2"/><rect class="key" x="38" y="109" width="54" height="8" rx="2"/>
+    <g><rect class="key tap" x="24.5" y="70" width="10" height="9" rx="2"/><rect class="key tap" x="78.5" y="83" width="10" height="9" rx="2"/><rect class="key tap" x="51.5" y="96" width="10" height="9" rx="2"/><rect class="key tap" x="92" y="70" width="10" height="9" rx="2"/><rect class="key tap" x="38" y="109" width="54" height="8" rx="2"/></g>
+  </svg></h2>
+  <ul data-reveal>
+    <li style="--i:0"><button type="button" class="row" aria-expanded="true" aria-controls="job0"><strong>Consorci AOC</strong><span class="role">Operations Project Manager</span><span class="yrs">2026 – present</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg></button>
+      <div class="more" id="job0"><div><div class="in"><ul class="tasks"><li>Responsible for managing and coordinating service incidents.</li><li>Following up projects and services running in the cloud.</li><li>Overseeing the operation and availability of the services.</li><li>Analysing outages and finding their root causes.</li><li>Writing RCA reports and postmortems.</li><li>Following up corrective and preventive action plans to improve availability and service quality.</li></ul><div class="chips"><span style="--r:-2deg">Incident management</span><span style="--r:1deg">Root cause analysis</span><span style="--r:-1deg">Postmortems</span><span style="--r:2deg">Cloud</span></div></div></div></div></li>
+    <li style="--i:1"><button type="button" class="row" aria-expanded="false" aria-controls="job1"><strong>Consorci AOC</strong><span class="role">Technical Support and Operations Project Manager</span><span class="yrs">2023 – 2026</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg></button>
+      <div class="more" id="job1"><div><div class="in"><ul class="tasks"><li>Leading and coordinating technical support and systems operations projects and services.</li><li>Managing contracts and coordinating with technology suppliers.</li><li>Keeping track of services, suppliers and incidents.</li><li>Coordinating and taking part in crisis committees.</li><li>Planning and following up the migration of services to the cloud.</li></ul><div class="chips"><span style="--r:-2deg">Project management</span><span style="--r:1deg">Supplier coordination</span><span style="--r:-1deg">Crisis committees</span><span style="--r:2deg">Cloud migrations</span></div></div></div></div></li>
+    <li style="--i:2"><button type="button" class="row" aria-expanded="false" aria-controls="job2"><strong>NTT Data</strong><span class="role">Solutions Analyst N2, 24×7 on‑call lead</span><span class="yrs">2021 – 2023</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg></button>
+      <div class="more" id="job2"><div><div class="in"><ul class="tasks"><li>Technical lead and coordinator of the team.</li><li>In-house Java training.</li><li>Analysing and solving complex technical incidents.</li><li>Leading continuous improvement initiatives.</li><li>24×7 on-call rota and handling critical incidents.</li></ul><div class="chips"><span style="--r:-2deg">Team lead</span><span style="--r:1deg">Java trainer</span><span style="--r:-1deg">Continuous improvement</span><span style="--r:2deg">24×7 on-call</span></div></div></div></div></li>
+    <li style="--i:3"><button type="button" class="row" aria-expanded="false" aria-controls="job3"><strong>everis</strong><span class="role">Solutions Analyst</span><span class="yrs">2019 – 2021</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg></button>
+      <div class="more" id="job3"><div><div class="in"><ul class="tasks"><li>Third-level support and solving complex incidents.</li><li>Helping development teams with integrations and technical support.</li><li>Building automations and improving the applications.</li><li>24×7 on-call rota to keep the service running.</li></ul><div class="chips"><span style="--r:-2deg">Third-level support</span><span style="--r:1deg">Integrations</span><span style="--r:-1deg">Automation</span><span style="--r:2deg">24×7 on-call</span></div></div></div></div></li>
+    <li style="--i:4"><button type="button" class="row" aria-expanded="false" aria-controls="job4"><strong>everis</strong><span class="role">Solutions Assistant</span><span class="yrs">2017 – 2019</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg></button>
+      <div class="more" id="job4"><div><div class="in"><ul class="tasks"><li>Technical support and help for users.</li><li>Writing and maintaining technical documentation.</li><li>Managing and following up client queries and incidents.</li></ul><div class="chips"><span style="--r:-2deg">User support</span><span style="--r:1deg">Documentation</span><span style="--r:-1deg">Incident tracking</span></div></div></div></div></li>
+  </ul>
+</section>
+
+<section class="scene bomb" id="tech" aria-labelledby="htech">
+  <h2 class="disp" id="htech"><span class="dt">Tools and tech I&nbsp;know</span><svg class="doodle wrench" viewBox="28 25 75 75" aria-hidden="true" focusable="false">
+    <defs><mask id="wnotch"><rect width="120" height="120" fill="#fff"/><g transform="translate(82 46) rotate(-45)"><rect x="0" y="-7.5" width="34" height="15" fill="#000"/></g><circle cx="38" cy="90" r="4.5" fill="#000"/></mask></defs>
+    <polygon class="nut" points="91,46 86.5,53.8 77.5,53.8 73,46 77.5,38.2 86.5,38.2"/>
+    <g class="tool" mask="url(#wnotch)"><path class="handle" d="M36 92 74 54"/><circle class="metal" cx="82" cy="46" r="21"/></g>
+  </svg></h2>
+  <div class="skillset">
+    <div class="lidwrap">
+      <div class="laptop"><div class="lid" id="lid" role="img"></div><div class="base" aria-hidden="true"></div></div>
+      <div class="ctl"><button class="motion" type="button" hidden>Enable phone motion</button></div>
+    </div>
+    <dl class="groups" id="groups">
+      <div data-g="obs"><button type="button" aria-pressed="false"><dt>Observability</dt><dd>Dynatrace (APM, synthetic monitors, end-to-end tracing, dashboards with DQL and TypeScript, Teams alerts with Power Automate), Elastic Stack, Grafana, Splunk, Prometheus</dd></button></div>
+      <div data-g="ops"><button type="button" aria-pressed="false"><dt>Service operations</dt><dd>Critical incidents and crisis committees, root cause analysis, changes and production releases, service levels, ENS high-level certification (Spain’s National Security Framework). Jira, Microsoft Dynamics, Zendesk</dd></button></div>
+      <div data-g="cloud"><button type="button" aria-pressed="false"><dt>Cloud and infrastructure</dt><dd>AWS (architecture, operations and cloud migrations), Docker, Kubernetes, Terraform, Linux</dd></button></div>
+      <div data-g="ci"><button type="button" aria-pressed="false"><dt>Deployment and CI/CD</dt><dd>Git, GitHub Actions, Jenkins, Gradle, Maven, AWS CodePipeline and CodeDeploy, blue-green deployments</dd></button></div>
+      <div data-g="int"><button type="button" aria-pressed="false"><dt>Integration</dt><dd>SOAP and REST, XML and JSON, OAuth 2.0 and SAML</dd></button></div>
+      <div data-g="data"><button type="button" aria-pressed="false"><dt>Data and servers</dt><dd>Oracle, MySQL, PostgreSQL, MongoDB. Apache, Nginx, Tomcat, JBoss, DNS and certificates</dd></button></div>
+      <div data-g="dev"><button type="button" aria-pressed="false"><dt>Development</dt><dd>Java and Spring, JavaScript and TypeScript, SQL, Python. In side projects: React, Flutter and Dart, Supabase, Vercel</dd></button></div>
+      <div data-g="method"><button type="button" aria-pressed="false"><dt>Certifications</dt><dd>DevOps Foundation (2021), Professional Scrum Master&nbsp;I (2023)<span class="certs"><span class="card"><img src="img/certs/devops-institute.webp" width="222" height="88" alt=""></span><img src="img/certs/psm-i.webp" width="240" height="239" alt=""></span></dd></button></div>
+    </dl>
+  </div>
+</section>
+</div>
+</div>
+
+<section id="projects">
+  <h2 class="disp"><span class="dt">Side projects</span><svg class="doodle lamp" viewBox="41 35 97 109" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="lampbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g transform="translate(150 0) scale(-1 1)">
+      <g transform="translate(78 40) rotate(-38)"><path class="beam" d="M-15 26H15L46 104H-46Z"/><circle class="bulb" cx="0" cy="25" r="7"/><path class="solid" d="M-7 0H7L18 27H-18Z"/></g>
+      <path class="arm" d="M40 138L26 86L76 40"/><circle class="solid" cx="26" cy="86" r="6"/><path class="solid" d="M18 134h44a6 6 0 0 1 6 6v4H12v-4a6 6 0 0 1 6-6z"/>
+    </g>
+  </svg></h2>
+  <div class="filters" id="filters" role="group" aria-label="Filter by technology"></div>
+  <p class="found" id="found" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<footer id="contact" class="foot" aria-labelledby="hbye">
+  <h2 class="disp" id="hbye">Want to chat? <em>No ticket needed.</em></h2>
+  <div class="btns">
+    <a class="sticker s-mail" href="mailto:obernalpo@gmail.com"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email me</a>
+    <a class="sticker s-in" href="https://www.linkedin.com/in/oriol-bernal-a398b1b8"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h3.5v11H4zM5.75 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.4v1.6c.5-.9 1.7-1.9 3.5-1.9 3.6 0 4.1 2.3 4.1 5.3V20h-3.5v-5.3c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z"/></svg>LinkedIn</a>
+    <a class="sticker s-gh" href="https://github.com/oriolbernal"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a>
+    <!-- Add the PDF and remove hidden: -->
+    <a class="sticker s-cv" href="cv-oriol-bernal.pdf" download hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>Download CV (PDF)</a>
+  </div>
+  <p class="addr">obernalpo@gmail.com</p>
+</footer>
+
+<dialog id="dialog" aria-labelledby="detall">
+  <button type="button" class="btn close" id="close">Close</button>
+  <div class="dwrap">
+    <div class="dart" id="dart"></div>
+    <div class="dtxt">
+      <h2 class="disp" id="detall"></h2>
+      <p id="dlong"></p>
+      <p class="stack" id="dstack"></p>
+      <div class="how"><h3>How it works</h3><ol id="dsteps"></ol></div>
+      <div class="acts"><a id="dlink" class="btn" href="#"></a><button type="button" id="next"></button><span class="pos" id="pos"></span></div>
+    </div>
+  </div>
+  <section class="gal" id="gal" aria-labelledby="galh"><h3 id="galh">Inside the app</h3><div id="galimgs"></div></section>
+</dialog>
+</div>
+
+<script src="js/scroll.js"></script>
+<script src="js/pegatines.js"></script>
+<script>
+// Each project: real screenshot (shot, shown as a browser window, a phone or a printed page), card colour, filter tags, card and dialog text.
+const PROJECTS = [
+  { name: 'Roost', logo: 'img/logos/roost.svg', short: 'Who’s buying milk, settled in real time.', stack: 'React 19, TypeScript, Supabase',
+    long: 'Shopping lists, recipes, a weekly menu, chores and contacts for the people you live with, so “who’s buying milk?” always has an answer. Plus an end-to-end encrypted password vault.',
+    steps: ['Sign in with Google and create a home, or join one with a code.', 'Everything syncs in real time with Supabase and TanStack Query.', 'Passwords are encrypted in the browser: the server only ever sees ciphertext.'],
+    shot: 'img/shots/roost.webp', kind: 'browser', bg: '#2b2722', tags: ['React', 'TypeScript', 'Supabase'],
+    gallery: [
+      ['img/shots/roost-menu.webp', 750, 'Recipes, the weekly menu and the shopping list it generates'],
+      ['img/shots/roost-home.webp', 617, 'Recurring chores and vehicle deadlines'],
+      ['img/shots/roost-vault.webp', 534, 'The encrypted password vault'],
+      ['img/shots/roost-end.webp', 613, 'The Roost landing page footer'],
+    ] },
+  { name: 'Hanabi', logo: 'img/logos/hanabi.png', short: 'Fireworks solitaire, with an AI that gives kind hints.', stack: 'Flutter, Dart, Python, PPO',
+    long: 'The fireworks card game, solo. I ported my Java console version to Flutter and trained the hint AI with reinforcement learning.',
+    steps: ['The game logic runs entirely on the device, no server.', 'A PPO-trained network picks the hint with the highest expected score.', 'From 8.3 points with random hints to 20.4 out of 25.'],
+    link: 'https://oriolbernal.github.io/hanabi-web/', linkText: 'Play it',
+    shot: 'img/shots/hanabi.webp', kind: 'phone', bg: '#1b2550', tags: ['Flutter', 'Python', 'AI'] },
+  { name: 'Fronteras', logo: 'img/logos/fronteras.svg', short: 'Risk-style conquest, minus the family arguments.', stack: 'JavaScript, zero dependencies',
+    long: 'Turn-based conquest in the spirit of Risk, on an archipelago generated for every game. Up to 8 players, human or computer.',
+    steps: ['Every game generates a new map of hexagonal territories.', 'Rivals have personalities: patient, aggressive, hunter, builder…', 'A value network trained through self-play decides the moves.'],
+    shot: 'img/shots/fronteras.webp', kind: 'browser', bg: '#0f6a6b', tags: ['JavaScript', 'AI'] },
+  { name: 'Tidepush', logo: 'img/logos/tidepush.svg', short: 'Abalone-style: push pearls against the tide.', stack: 'Flutter, Dart, Docker',
+    long: 'A hexagonal board game in the spirit of Abalone: push up to 3 pearls in a line and knock 6 off the board before the tide does.',
+    steps: ['Pick up to 3 pearls in a line and push them.', 'Knock 6 of your opponent’s off and you win.', 'The tide plays at 3 difficulty levels.'],
+    shot: 'img/shots/tidepush.webp', kind: 'phone', bg: '#12445a', tags: ['Flutter', 'Docker'] },
+  { name: 'Pokémon card album', logo: 'img/logos/album.svg', short: 'My daughter’s Pokémon cards, and what they’re worth.', stack: 'Python, Pillow, HTML',
+    long: 'My daughter’s collection, with a photo of every card, today’s price and the high since February 2024. I promise not to sell any of them without her consent.',
+    steps: ['A script fetches TCGplayer prices every week through TCGCSV.', 'It matches the catalogue and Cardmarket euro prices with TCGdex.', 'It builds a single HTML file that works offline.'],
+    shot: 'img/shots/album.webp', kind: 'browser', bg: '#c8452a', tags: ['Python'] },
+  { name: 'Robeta', logo: 'img/logos/robeta.svg', short: 'Catalogue for a children’s clothing shop.', stack: 'HTML, JavaScript, Python',
+    long: 'The online catalogue of a kids’ clothing outlet: 11 brands and 144 products, filterable by size.',
+    steps: ['Products live in a data file generated by Python.', 'Scripts handle stock, sizes and WebP photos.', 'The site filters by brand and size, no server.'],
+    link: 'https://oriolbernal.github.io/robeta/', linkText: 'Browse the catalogue',
+    shot: 'img/shots/robeta.webp', kind: 'browser', bg: '#f3e6cf', tags: ['JavaScript', 'Python'] },
+  { name: 'DÀTIL Obrador', logo: 'img/logos/datil.svg', short: 'A small CRM for a bakery.', stack: 'JavaScript, Supabase Auth, Vercel',
+    long: 'Customer and order management for a bakery, custom-built with no build step.',
+    steps: ['Sign in with Google: only authorised emails get in.', 'The bakery’s customers and orders, in one place.', 'Static HTML on Vercel, with a local demo mode.'],
+    shot: 'img/shots/datil.webp', kind: 'browser', bg: '#7a2f45', tags: ['JavaScript', 'Supabase', 'Vercel'] },
+  { name: 'DÀTIL by Helen', logo: 'img/logos/datilbyhelen.webp', short: 'The website of an organic bakery.', stack: 'Next.js, Tailwind CSS, GitHub Pages',
+    long: 'The public website of DÀTIL, a small bakery of organic, sugar-free sweets made to order: who they are, what they bake and how to order a cake.',
+    steps: ['Designed with v0.dev and exported as a static Next.js site.', 'A page for every cake, with the shape and filling to choose.', 'Served from GitHub Pages; orders are arranged by Instagram or email.'],
+    link: 'https://oriolbernal.github.io/datilbyhelen/', linkText: 'Visit the site',
+    shot: 'img/shots/datilbyhelen.webp', kind: 'browser', bg: '#a59c2b', tags: ['React', 'Next.js'],
+    gallery: [['img/shots/datilbyhelen-products.webp', 750, 'What they bake: assorted sweets, cakes and made-to-order designs'], ['img/shots/datilbyhelen-cakes.webp', 750, 'The cake catalogue with prices'], ['img/shots/datilbyhelen-cake.webp', 750, 'One cake’s page, where you choose its shape and filling'], ['img/shots/datilbyhelen-order.webp', 750, 'How to order, in three steps']] },
+  // Finances, Inventari and lanradar hold private data: their screenshots come from local copies run on invented data only.
+  { name: 'Finances', logo: 'img/logos/finances.svg', short: 'Where did my money go? This answers.', stack: 'Flutter web, Dart, PostgreSQL, Docker',
+    long: 'A personal ledger built on my own categories. It imports bank and broker statements and shows spending, saving, investments and loans for any period, compared with the year before.',
+    steps: ['Statements are imported a few times a month, and every movement is classified by hand, by rules or by merchant.', 'Hexagonal DDD and CQRS: the business logic is a pure Dart package shared by the app and its data server.', 'Phone first. It runs on my Mac mini and I reach it over Tailscale. Nothing leaves my machines.'],
+    shot: 'img/shots/finances.webp', kind: 'phone', bg: '#e8742c', tags: ['Flutter', 'PostgreSQL', 'Docker'],
+    gallery: [['img/shots/finances-home.webp', 750, 'The desktop home: spent, income, saved and wealth, the month’s spending curve, budgets, categories, accounts and the inbox'],
+      ['img/shots/finances-income.webp', 750, 'Income for the year compared with the year before, month by month'],
+      ['img/shots/finances-expenses.webp', 750, 'Expenses for the year compared with the year before, month by month'],
+      ['img/shots/finances-analysis.webp', 750, 'Year-on-year analysis: which categories the difference comes from and why I spend more'],
+      ['img/shots/finances-budgets.webp', 750, 'Monthly budgets per category and how the salary is split']] },
+  { name: 'Inventari', logo: 'img/logos/inventari.svg', short: 'So nobody has to ask “wait, who owns this server?”', stack: 'Java 21, Spring Boot, React 19',
+    long: 'The operations inventory I built at work: services, domains, applications, servers, databases, certificates and operations, discovered from the cloud providers, the code host, the monitor, the DNS and the certificate authorities.',
+    steps: ['Two passes: a scan only stores what each source says, and discovery assembles the models from those rows.', 'Every row says where it came from and when it was read. A person decides the service and the environment.', 'The home screen shows what needs attention first: expiring certificates, stale sources and servers the monitor can’t see.'],
+    shot: 'img/shots/inventari.webp', kind: 'browser', bg: '#2f6fe4', tags: ['Java', 'React', 'AWS'],
+    gallery: [['img/shots/inventari-map.webp', 750, 'One service drawn as a chain: certificates, domains, applications, servers and buckets, databases'], ['img/shots/inventari-certs.webp', 750, 'Certificates sorted by expiry, with the expired and critical ones flagged'], ['img/shots/inventari-services.webp', 509, 'The service catalogue with alerts, element counts, categories and owners']] },
+  { name: 'Monitoring portal', logo: 'img/logos/monitoratge.svg', short: 'Little robots that check things, so nobody has to remember.', stack: 'Java 21, Spring Boot, MongoDB, Thymeleaf',
+    long: 'A web tool I started in 2021 for the support team at work. Anyone can set up a small monitor without touching code: a date not to forget, a page that should answer, a certificate about to expire or a database query, and get an email or a Jira ticket when it goes off.',
+    steps: ['Each monitor runs on its own cron schedule and saves every run, so the page shows how it has been doing.', 'When one goes off it sends an email or opens a Jira ticket, and insists every few alerts if nobody fixes it.', 'Hexagonal architecture: the domain knows nothing about Spring, MongoDB or Jira, so each piece can be swapped.'],
+    // screenshots from a local copy run on invented monitors and notifications only
+    shot: 'img/shots/monitoratge.webp', kind: 'browser', bg: '#2a3138', tags: ['Java', 'MongoDB'],
+    gallery: [['img/shots/monitoratge-add.webp', 750, 'Creating a monitor: an HTTP check with the status code and the text the answer must contain'], ['img/shots/monitoratge-alerts.webp', 620, 'Who gets told: an email to the on-call team and a Jira ticket for operations']] },
+  { name: 'lanradar', logo: 'img/logos/lanradar.svg', short: 'Who is on my WiFi, and how well.', stack: 'Java 21, Spring Boot, PostgreSQL, Docker',
+    long: 'An inventory of every device on my home network. It answers one question in a few seconds, on the desktop or the phone: is everything on my network what I expect?',
+    steps: ['A scan every 5 minutes (ARP and ping) gives IP, MAC, vendor and hostname.', 'The router’s client tables add the SSID, the band and the signal strength.', 'Every device ever seen keeps its name and history, and a new one stands out.'],
+    shot: 'img/shots/lanradar.webp', kind: 'browser', bg: '#3d5a3a', tags: ['Java', 'PostgreSQL', 'Docker'],
+    gallery: [['img/shots/lanradar-name.webp', 467, 'A device that just joined the network, being given a name inline'], ['img/shots/lanradar-wifi.webp', 750, 'The device table with WiFi band, signal strength and the devices that are away']] },
+  { name: 'CSR generator', short: 'Certificate renewals, minus the OpenSSL typos.', stack: 'Bash, OpenSSL, Docker',
+    long: 'A tool for the operations team that generates private keys and certificate signing requests in a Docker container, so a renewal no longer depends on retyping subject fields.',
+    steps: ['Three inputs: a list of domains (it reads their live certificate), .pem files or OpenSSL .cnf files.', 'It copies every subject field and SAN into a config, then writes the key and the CSR into a dated folder.', 'It leaves out the standard SAN pair that some CAs add themselves and reject in the request.'],
+    shot: 'img/shots/csr.svg', kind: 'browser', bg: '#5b6670', tags: ['Bash', 'Docker'] },
+  { name: 'Paraulògic solver', short: 'Why play it myself when a bot can?', stack: 'TypeScript, Playwright, Node.js',
+    long: 'Why do a word puzzle in 10 minutes when I can spend hours programming an algorithm to do it for me? A bot that opens Paraulògic, VilaWeb’s daily Catalan word game, and plays it on its own.',
+    steps: ['Playwright opens the game in Chromium and reads the centre letter and the six around it.', 'A Catalan dictionary is filtered down to the words that use only those letters, include the centre one and are long enough.', 'It types every candidate into the game and prints the words it accepted and the score.'],
+    link: 'https://github.com/oriolbernal/paraulogic-solver', linkText: 'See the code',
+    shot: 'img/shots/paraulogic.svg', kind: 'browser', bg: '#16212b', tags: ['TypeScript', 'Playwright'] },
+  { name: 'Chess Radio', short: 'Blindfold chess puzzles, read out loud.', stack: 'Flutter, Dart, Python, text-to-speech',
+    long: 'An open-source app to practise chess visualisation: you hear a position and solve it without seeing the board. For Android, iOS and the web.',
+    steps: ['A Python pipeline turns each puzzle position (FEN) into a sentence and then into audio.', 'Hundreds of puzzles, each with its board image to check the answer.', 'The Flutter app plays them as a playlist: listen, think, reveal.'],
+    link: 'https://chessrad.io', linkText: 'Listen to a puzzle',
+    shot: 'img/shots/chessradio.webp', kind: 'phone', bg: '#8a6bd1', tags: ['Flutter', 'Python'] },
+  { name: 'Alexandria', short: 'My e-book shelf, on the phone.', stack: 'Flutter, Spring WebFlux, MongoDB',
+    long: 'A personal e-book library I started in 2021. Honestly, it’s still a scaffold with five public-domain books; browsing by cover, author and collection is the plan.',
+    steps: ['My own EPUB reader in Java: it unzips the book and parses its metadata and cover.', 'A reactive Spring backend on MongoDB, packaged with Docker.', 'A Flutter app with the BLoC pattern to browse the shelf.'],
+    shot: 'img/shots/alexandria.webp', kind: 'phone', bg: '#3b2a4a', tags: ['Flutter', 'Java', 'MongoDB'] },
+  { name: 'Face swap', short: 'Computer vision theory, made fun.', stack: 'Python, OpenCV, dlib',
+    long: 'I wanted to really understand the classic computer vision I’d studied, so I used it for something silly: a Python script that swaps the faces in one photo, or between two photos, step by step. My girlfriend and I were the brave test subjects.',
+    steps: ['dlib finds each face and its 81 landmarks.', 'The landmarks are split into Delaunay triangles, and each triangle is warped onto the matching one on the other face.', 'The new face is colour-matched and blended in with OpenCV’s seamless clone.'],
+    link: 'https://github.com/oriolbernal/face-swap', linkText: 'See the code',
+    shot: 'img/shots/faceswap.webp', kind: 'browser', bg: '#ff7a3d', tags: ['Python', 'AI'],
+    gallery: [
+      ['img/shots/faceswap-steps.webp', 328, 'Each face found, its 81 landmarks, its outline, and the triangle mesh'],
+      ['img/shots/faceswap-blend.webp', 656, 'The warped face pasted in, then colour-matched and blended'],
+    ] },
+  { name: 'Emotion in movies', logo: ['img/logos/upc.svg', 'img/logos/tuwien.svg'], short: 'My thesis: predicting how a film makes you feel.', stack: 'Python, Keras, C3D, VGG19, LSTM',
+    long: 'My bachelor’s thesis in Audiovisual Systems Engineering at UPC, carried out at TU Wien. Deep learning that watches and listens to a film and predicts its emotional impact.',
+    steps: ['A C3D network extracts what the frames show, and VGG19, adapted to audio, extracts what they sound like.', 'An LSTM reads both over time to predict valence and arousal, or to flag fear scenes.', 'Trained on 30 films from LIRIS-ACCEDE for the MediaEval 2017 Emotional Impact of Movies task.'],
+    link: 'https://hdl.handle.net/2117/112152', linkText: 'Read the thesis',
+    shot: 'img/shots/thesis.webp', kind: 'paper', bg: '#08131d', tags: ['Python', 'AI'],
+    gallery: [
+      ['img/shots/thesis-arch.webp', 786, 'The whole pipeline: frames to C3D, audio to VGG19, both into an LSTM that predicts the emotion'],
+      ['img/shots/thesis-flow.webp', 547, 'Valence, arousal and fear scenes over the course of one film, After the Rain'],
+      ['img/shots/thesis-loss.webp', 558, 'Training and validation loss for two folds, each tested on films the model never saw'],
+    ] },
+];
+
+// Ciutat de racks: SVG paths from a fixed seed (same algorithm as the design).
+function city(seed, top, range, width) {
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const c = { body: '', slots: '', on: '', off: '', cables: '' };
+  let last = null;
+  for (let x = -60; x < 1660;) {
+    const w = Math.round(width * (0.7 + r() * 0.6));
+    const t = Math.round(top + r() * range);
+    c.body += `M${x} 900V${t}H${x + w}V900Z`;
+    for (let y = t + 20; y < 890; y += 24) {
+      c.slots += `M${x + 10} ${y}H${x + w - 10}`;
+      const led = `M${x + w - 18 - Math.floor(r() * 3) * 12} ${y - 9}h6`;
+      if (r() < 0.45) c.on += led; else if (r() < 0.35) c.off += led;
+    }
+    const mx = x + w / 2;
+    if (last) c.cables += `M${last[0]} ${last[1]}Q${(last[0] + mx) / 2} ${Math.max(last[1], t) + 30} ${mx} ${t}`;
+    last = [mx, t];
+    x += w + Math.round(r() * width * 0.45);
+  }
+  return c;
+}
+const CITY = { mid: city(29, 560, 200, 120), near: city(7, 730, 110, 190) };
+document.querySelectorAll('[data-city]').forEach((p) => { const [k, f] = p.dataset.city.split('.'); p.setAttribute('d', CITY[k][f]); });
+
+// The name is already read next to the logo (card label, dialog title), so the logo stays silent.
+// logo: one path, or a list (the second goes in the other corner); a printed page with no logo gets no word sticker, it would cover the title
+const badge = (p) => p.logo ? [].concat(p.logo).map((src, k) => `<img class="plogo${k ? ' second' : ''}" src="${src}" alt="" width="120" height="120" loading="lazy" decoding="async">`).join('') : p.kind === 'paper' ? '' : `<span class="plogo word" aria-hidden="true">${p.name}</span>`;
+const device = (p, lazy = true) => `<span class="${p.kind}"><img src="${p.shot}" alt=""${lazy ? ' loading="lazy"' : ''} decoding="async"></span>`;
+const chips = (p) => p.tags.map((t) => `<span${t === tech ? ' class="hit"' : ''}>${t}</span>`).join('');
+const grid = document.getElementById('grid');
+let tech = new URLSearchParams(location.search).get('tech') || '';
+const TECHS = [...new Set(PROJECTS.flatMap((p) => p.tags))].map((t) => [t, PROJECTS.filter((p) => p.tags.includes(t)).length]).sort((a, b) => b[1] - a[1]);
+if (!TECHS.some(([t]) => t === tech)) tech = '';
+const shown = () => PROJECTS.map((p, i) => i).filter((i) => !tech || PROJECTS[i].tags.includes(tech));
+const renderGrid = () => { grid.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-i="${i}"><span class="art" style="--bg:${p.bg}">${device(p)}${badge(p)}</span><span class="info"><span class="name disp">${p.name}</span><span class="short">${p.short}</span><span class="tags">${chips(p)}</span></span></button>`).join(''); };
+renderGrid();
+
+// Technology filter: buttons with counts, the choice lives in ?tech= so a filtered view can be shared.
+const filters = document.getElementById('filters'), found = document.getElementById('found');
+filters.innerHTML = [['', PROJECTS.length], ...TECHS].map(([t, n]) => `<button type="button" data-t="${t}" aria-pressed="${t === tech}">${t || 'All'} <span>${n}</span></button>`).join('');
+function applyFilter(animate) {
+  const vis = shown();
+  filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tech));
+  [...grid.children].forEach((c, i) => {
+    c.hidden = !vis.includes(i);
+    c.querySelector('.tags').innerHTML = chips(PROJECTS[i]);
+  });
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length, last = grid.children[vis[vis.length - 1]];
+  grid.style.setProperty('--cols', cols);
+  [...grid.children].forEach((c) => c.classList.toggle('solo', cols > 1 && vis.length % cols === 1 && c === last));
+  found.textContent = tech ? `${vis.length} ${vis.length === 1 ? 'project' : 'projects'} with ${tech}` : `${vis.length} projects`;
+  if (animate && !calm.matches) vis.forEach((i, k) => grid.children[i].animate([{ opacity: 0, translate: '0 18px', scale: '.97' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 420, delay: k * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+}
+filters.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  tech = b.dataset.t;
+  const u = new URL(location.href); if (tech) u.searchParams.set('tech', tech); else u.searchParams.delete('tech');
+  history.replaceState(null, '', u);
+  applyFilter(true);
+});
+
+// Scroll → numbers 0..1, CSS does the rest. Flat mode (reduced motion or very tall screens) pins them.
+const root = document.getElementById('root'), track = document.getElementById('track'), chrome = root.querySelector('.chrome'), work = document.getElementById('work');
+const bar = document.getElementById('bar'), barLinks = [...bar.querySelectorAll('nav a')], spots = barLinks.map((a) => document.querySelector(a.hash));
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n) => Math.min(1, Math.max(0, n));
+let live = false;
+function scrub() {
+  const vh = innerHeight, box = track.getBoundingClientRect();
+  const z = live ? clamp(-box.top / (vh * 1.5)) : 0;
+  root.style.setProperty('--z', z);
+  chrome.inert = z > .18; // .chrome is invisible from here (opacity 1 - z*5)
+  const show = live ? z > .18 : scrollY > 480;
+  bar.classList.toggle('on', show); bar.inert = !show;
+  // the section whose top has passed 45% of the screen is "here"; the footer wins at the very bottom
+  let cur = -1;
+  spots.forEach((el, i) => { if (el.getBoundingClientRect().top < vh * .45) cur = i; });
+  if (vh + scrollY >= document.documentElement.scrollHeight - 4) cur = spots.length - 1;
+  barLinks.forEach((a, i) => i === cur ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  root.style.setProperty('--p', live ? clamp(-box.top / (box.height - vh)) : 0);
+  // the city goes dark as the job list comes up: none while its top is at the bottom edge, full once it's halfway up
+  root.style.setProperty('--d', live ? clamp((vh - work.getBoundingClientRect().top) / (vh * .5)) : 0);
+  root.querySelectorAll('[data-s]').forEach((el) => {
+    const b = el.getBoundingClientRect();
+    el.style.setProperty('--s', live ? clamp((vh - b.top) / (vh + b.height)) : 0.5);
+  });
+}
+function setMode() {
+  live = !calm.matches && innerHeight < 1600;
+  root.classList.toggle('live', live); root.classList.toggle('flat', !live);
+  scrub();
+}
+calm.addEventListener('change', setMode);
+applyFilter(false);
+addEventListener('resize', () => applyFilter(false));
+addEventListener('resize', setMode);
+setMode();
+// doodle titles: shrink the text to its longest line (so every drawing sits the same step away) and flag two-line titles
+const lineBox = (el) => {
+  const r = document.createRange(); r.selectNodeContents(el);
+  const rs = [...r.getClientRects()], k = el.offsetWidth / (el.getBoundingClientRect().width || 1); // the intro title is scaled
+  return { n: new Set(rs.map((x) => Math.round(x.top))).size, w: (Math.max(...rs.map((x) => x.right)) - Math.min(...rs.map((x) => x.left))) * k };
+};
+const fitTitles = () => document.querySelectorAll('h2>.dt').forEach((el) => {
+  el.style.width = ''; el.parentNode.removeAttribute('data-wrap');
+  const n = lineBox(el).n;
+  if (n > 1) el.parentNode.setAttribute('data-wrap', '');
+  const h = el.parentNode;
+  if (lineBox(el).n > n || h.scrollWidth > h.clientWidth) h.removeAttribute('data-wrap'); // the bigger drawing only if it fits without an extra line
+  el.style.width = Math.ceil(lineBox(el).w) + 1 + 'px';
+});
+fitTitles();
+document.fonts.ready.then(fitTitles);
+addEventListener('resize', fitTitles);
+onScrollFx(scrub);
+
+// Sticker bomb: the lid fills up while you scroll. The stickers themselves live in js/pegatines.js.
+{
+  const sec = document.getElementById('tech'), lid = document.getElementById('lid'), groupsEl = document.getElementById('groups');
+  const ALL = window.PEGATINES || [];
+  let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const tilt = () => Math.round((rnd() * 2 - 1) * 20);
+  // Which skill group each sticker belongs to (by its name in js/pegatines.js); the jokes are service operations
+  const GROUP = {
+    obs: ['Dynatrace', 'Grafana', 'Elasticsearch', 'Prometheus'],
+    ops: ['24×7', 'P1', 'On call', 'Ticket closed', 'RCA or it didn’t happen', 'Escalating to L2', 'Jira', 'Microsoft', 'It’s always DNS', 'I’ll look into it', 'Tried turning it off and on?'],
+    cloud: ['AWS', 'Azure', 'Docker', 'Kubernetes', 'Terraform', 'Linux'],
+    ci: ['Git', 'GitHub', 'Jenkins', 'Gradle', 'Maven', 'No deploys on Fridays', 'Don’t touch prod', 'It works. Don’t touch it.'],
+    int: ['200 OK', 'Ping? Pong.', '404'],
+    data: ['Oracle', 'PostgreSQL', 'MongoDB', 'Nginx', 'Let’s Encrypt', 'SELECT * FROM coffee;', 'There’s no place like 127.0.0.1', 'Probably the cache'],
+    dev: ['Java', 'Spring', 'PHP', 'Rust', 'Next.js', 'VS Code', 'IntelliJ IDEA', 'Android', 'Ruby', 'Node.js', 'Scala', 'MATLAB', 'TensorFlow', 'Keras', 'Angular', 'Bootstrap', 'Claude Code', 'GPT', 'Ollama', 'JavaScript', 'TypeScript', 'Python', 'React', 'Flutter', 'Dart', 'HTML5', 'Supabase', 'Vercel', 'Ctrl+Z'],
+    method: ['Works on my machine', 'esc', 'sudo make me a coffee'],
+  };
+  const groupOf = (t) => Object.keys(GROUP).find((g) => GROUP[g].includes(t)) || '';
+  function make(s, x, y, k) {
+    const e = document.createElement('span');
+    e.className = 'stk' + (s.text ? ' txt ' + (s.style || 'arch blk') : '') + (s.cut === false ? ' nocut' : '');
+    e.style.cssText = `left:${x}%;top:${y}%;--r:${tilt()}deg`;
+    e.dataset.g = groupOf(s.t);
+    if (s.text) {
+      const icon = s.icon ? `<img src="${s.icon}" alt="">` : '';
+      e.innerHTML = `<span style="font-size:${(s.fs || 3.5) * k}cqw;color:${s.c || '#08131d'};${s.bg ? 'background:' + s.bg : ''}">${icon}${s.text}${s.foil ? '<i class="foil"></i>' : ''}</span>`;
+    } else {
+      e.style.width = (s.w || 13) * k + 'cqw';
+      e.innerHTML = `<img src="${s.src}" alt="">` + (s.foil ? `<i class="foil" style="-webkit-mask-image:url(${s.src});mask-image:url(${s.src})"></i>` : '');
+    }
+    return e;
+  }
+  let kids = [], shown = -1;
+  function fillByScroll() {
+    if (!kids.length) return;
+    // fills while the section scrolls in: empty when the list's top enters, full once it reaches ~20% of the screen
+    const top = groupsEl.getBoundingClientRect().top;
+    const n = live ? Math.round(clamp((innerHeight - top) / (innerHeight * .8)) * kids.length) : kids.length;
+    if (n === shown) return;
+    kids.forEach((e, i) => e.classList.toggle('on', i < n));
+    shown = n;
+  }
+  document.fonts.ready.then(() => {
+    lid.classList.add('building');
+    // Every sticker exactly once, big enough on a brick grid that overshoots the lid that no aluminium shows and nothing repeats
+    const list = shuffle([...ALL]), cols = 8, rows = Math.max(6, Math.ceil(list.length / cols)), cw = 108 / cols, ch = 112 / rows;
+    list.forEach((s, i) => {
+      const c = i % cols, w = Math.floor(i / cols);
+      lid.append(make(s, -4 + cw * (c + .25 + (w % 2) * .5) + (rnd() - .5) * cw * .7, -6 + ch * (w + .5) + (rnd() - .5) * ch * .7, 1.1 + rnd() * .5));
+    });
+    lid.classList.remove('building');
+    lid.setAttribute('aria-label', 'Laptop covered in tech stickers and on-call jokes');
+    kids = [...lid.children];
+    fillByScroll();
+  });
+  onScrollFx(fillByScroll);
+  lid.addEventListener('click', (e) => {
+    const s = e.target.closest('.stk'); if (!s || calm.matches) return;
+    lid.append(s); s.classList.remove('slap'); void s.offsetWidth; s.classList.add('slap'); // peel it off, slap it back on top
+  });
+  // Point at a group (or click to keep it) and its stickers jump forward; on touch screens the row in the middle wins
+  const rowsB = [...groupsEl.children];
+  let pinned = null;
+  const light = (g) => {
+    if (g) lid.dataset.on = g; else delete lid.dataset.on;
+    rowsB.forEach((r) => { r.classList.toggle('on', r.dataset.g === g); r.firstElementChild.setAttribute('aria-pressed', r.dataset.g === pinned); });
+    lid.querySelectorAll('.stk').forEach((e) => e.classList.toggle('hit', e.dataset.g === g));
+  };
+  rowsB.forEach((r) => {
+    const b = r.firstElementChild;
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') light(r.dataset.g); });
+    b.addEventListener('focus', () => light(r.dataset.g));
+    b.addEventListener('blur', () => light(pinned));
+    b.addEventListener('click', () => { pinned = pinned === r.dataset.g ? null : r.dataset.g; light(pinned); });
+  });
+  groupsEl.addEventListener('pointerleave', () => light(pinned));
+  if (matchMedia('(hover: none)').matches) {
+    const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !pinned) light(e.target.dataset.g); }), { rootMargin: '-60% 0px -35% 0px' });
+    rowsB.forEach((r) => spy.observe(r));
+  }
+  addEventListener('resize', () => { shown = -1; fillByScroll(); });
+
+  // Tilt + holo: pointer on desktop, gyroscope on phones, a slow sway when nobody touches anything.
+  if (!calm.matches) {
+    const set = (x, y) => { sec.style.setProperty('--mx', Math.min(1, Math.max(-1, x)).toFixed(3)); sec.style.setProperty('--my', Math.min(1, Math.max(-1, y)).toFixed(3)); };
+    let last = 0, visible = false;
+    sec.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      const r = lid.getBoundingClientRect(); last = performance.now();
+      set((ev.clientX - r.left) / r.width * 2 - 1, (ev.clientY - r.top) / r.height * 2 - 1);
+    });
+    sec.addEventListener('pointerleave', () => { last = 0; });
+    const orient = (ev) => { if (ev.gamma == null || !visible) return; last = performance.now(); set(ev.gamma / 30, (ev.beta - 45) / 30); };
+    const DOE = window.DeviceOrientationEvent, btn = sec.querySelector('.motion');
+    if (matchMedia('(pointer: coarse)').matches && DOE && typeof DOE.requestPermission === 'function') {
+      btn.hidden = false; // iOS only lets a tap ask for the gyroscope
+      btn.addEventListener('click', async () => {
+        try { if (await DOE.requestPermission() === 'granted') addEventListener('deviceorientation', orient); } catch (e) { /* denied: the sway keeps going */ }
+        btn.hidden = true;
+      });
+    } else addEventListener('deviceorientation', orient);
+    const sway = (t) => { if (!visible) return; if (t - last > 2500) set(Math.sin(t / 1400) * .7, Math.cos(t / 1900) * .45); requestAnimationFrame(sway); };
+    new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) requestAnimationFrame(sway); }).observe(sec);
+  }
+}
+
+document.querySelectorAll('button.row').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true')));
+
+// Dialog: grows out of the clicked card with a clip-path, "Next" walks the list, arrow keys too.
+const d = document.getElementById('dialog');
+let sel = 0, from = null;
+function fill() {
+  const list = shown(), k = list.indexOf(sel), p = PROJECTS[sel], nx = PROJECTS[list[(k + 1) % list.length]];
+  const dart = document.getElementById('dart');
+  dart.style.background = p.bg; dart.innerHTML = device(p, false) + badge(p);
+  document.getElementById('detall').textContent = p.name;
+  document.getElementById('dlong').textContent = p.long;
+  document.getElementById('dstack').textContent = p.stack;
+  document.getElementById('dsteps').innerHTML = p.steps.map((s) => `<li>${s}</li>`).join('');
+  document.getElementById('next').textContent = 'Next: ' + nx.name;
+  const a = document.getElementById('dlink');
+  a.hidden = !p.link; if (p.link) { a.href = p.link; a.textContent = p.linkText; }
+  document.getElementById('pos').textContent = `${k + 1} / ${list.length}`;
+  document.getElementById('next').hidden = list.length < 2;
+  document.getElementById('next').className = p.link ? 'next' : 'btn'; // the live demo, when there is one, is the primary action
+  const gal = p.gallery || [];
+  document.getElementById('gal').hidden = !gal.length;
+  document.getElementById('galh').textContent = p.kind === 'paper' ? 'Inside the thesis' : 'Inside the app';
+  document.getElementById('galimgs').innerHTML = gal.map(([src, h, alt]) => `<img src="${src}" width="1200" height="${h}" alt="${alt}" loading="lazy" decoding="async">`).join('');
+  d.scrollTop = 0;
+}
+grid.addEventListener('click', (e) => {
+  const card = e.target.closest('.card'); if (!card) return;
+  sel = +card.dataset.i; fill(); d.showModal(); d.scrollTop = 0;
+  if (calm.matches) return;
+  const c = card.getBoundingClientRect(), h = d.offsetHeight;
+  from = `inset(${Math.max(0, c.top)}px ${Math.max(0, innerWidth - c.right)}px ${Math.max(0, h - c.bottom)}px ${Math.max(0, c.left)}px)`;
+  d.animate([{ clipPath: from }, { clipPath: 'inset(0)' }], { duration: 550, easing: 'cubic-bezier(.7,0,.2,1)' });
+});
+document.getElementById('close').addEventListener('click', () => {
+  if (calm.matches || !from) return d.close();
+  d.animate([{ clipPath: 'inset(0)' }, { clipPath: from }], { duration: 350, easing: 'ease-in' }).onfinish = () => d.close();
+});
+const go = (step) => {
+  const list = shown(); sel = list[(list.indexOf(sel) + step + list.length) % list.length]; fill();
+  if (!calm.matches) d.querySelector('.dwrap').animate([{ opacity: 0, transform: `translateX(${step * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+};
+document.getElementById('next').addEventListener('click', () => go(1));
+d.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Roost app-icon, primary variant: nest mark in cream on a hearth-amber
+       tile. 22% corner radius matches the design's app-tile spec. -->
+  <rect width="64" height="64" rx="14" fill="#e98c2a"/>
+  <svg x="8" y="8" width="48" height="48" viewBox="0 0 100 100">
+    <ellipse cx="39" cy="43" rx="10" ry="13" fill="#fff6e1" transform="rotate(-12 39 43)"/>
+    <ellipse cx="61" cy="43" rx="10" ry="13" fill="#fff6e1" transform="rotate(12 61 43)"/>
+    <path d="M 18 49 A 31 31 0 0 0 82 49"
+          fill="none" stroke="#fff6e1" stroke-width="13" stroke-linecap="round"/>
+  </svg>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="SF Mono, Menlo, Consolas, monospace">
+<!-- Illustration of a run, not a capture: invented letters and counts -->
+<rect width="1200" height="750" fill="#101418"/>
+<g font-size="21">
+<text x="48" y="72"><tspan fill="#5fd6c4">$</tspan><tspan fill="#f2eee6"> npx tsc &amp;&amp; node dist/play.js</tspan></text>
+<text x="48" y="124" fill="#7f8c96">› Obrint el Paraulògic…</text>
+<text x="48" y="160" fill="#7f8c96">› Lletres: <tspan fill="#ffc857">a</tspan> · e l o r s t</text>
+<text x="48" y="196" fill="#7f8c96">› Paraules vàlides del diccionari: <tspan fill="#f2eee6">64</tspan></text>
+<text x="48" y="250" fill="#f2eee6">arrel <tspan fill="#5fd6c4">✓</tspan>   rata <tspan fill="#5fd6c4">✓</tspan>   salt <tspan fill="#5fd6c4">✓</tspan></text>
+<text x="48" y="286" fill="#f2eee6">tela <tspan fill="#5fd6c4">✓</tspan>    rosa <tspan fill="#5fd6c4">✓</tspan>   solar <tspan fill="#5fd6c4">✓</tspan></text>
+<text x="48" y="322" fill="#f2eee6">torrat <tspan fill="#5fd6c4">✓</tspan>  alerta <tspan fill="#5fd6c4">✓</tspan></text>
+<text x="48" y="358" fill="#f2eee6">estrella <tspan fill="#5fd6c4">✓</tspan>  terrassa <tspan fill="#5fd6c4">✓</tspan></text>
+<text x="48" y="412" fill="#7f8c96">› Temps resolent-lo: <tspan fill="#f2eee6">14 s</tspan></text>
+<text x="48" y="448" fill="#7f8c96">› Temps programant-ho: <tspan fill="#ff7a3d">unes quantes tardes</tspan></text>
+<rect x="48" y="476" width="12" height="24" fill="#f2eee6"/>
+</g>
+<g transform="translate(905 375)" font-family="Archivo, Arial, sans-serif" font-size="44" font-weight="800" text-anchor="middle">
+<circle r="240" fill="#16212b"/>
+<circle r="66" fill="#ffc857"/><text y="15" fill="#08131d">A</text>
+<g fill="#fff4e0">
+<circle cx="0" cy="-138" r="58"/><circle cx="120" cy="-69" r="58"/><circle cx="120" cy="69" r="58"/><circle cx="0" cy="138" r="58"/><circle cx="-120" cy="69" r="58"/><circle cx="-120" cy="-69" r="58"/>
+</g>
+<g fill="#08131d">
+<text x="0" y="-123">E</text><text x="120" y="-54">L</text><text x="120" y="84">O</text><text x="0" y="153">R</text><text x="-120" y="84">S</text><text x="-120" y="-54">T</text>
+</g>
+</g>
+</svg>

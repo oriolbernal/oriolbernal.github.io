@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="SF Mono, Menlo, Consolas, monospace" font-size="21">
+<!-- Example run with example.com, not real domains -->
+<rect width="1200" height="750" fill="#101418"/>
+<text x="48" y="72" fill="#7f8c96">$ docker build -t csr-generator .</text>
+<text x="48" y="118"><tspan fill="#5fd6c4">$</tspan><tspan fill="#f2eee6"> docker run --rm -v $PWD/out:/out csr-generator \</tspan></text>
+<text x="48" y="150" fill="#f2eee6">    -d "example.com shop.example.com"</text>
+<text x="48" y="214" fill="#ffc857">› example.com</text>
+<text x="80" y="250" fill="#c9d1d7">reading the live TLS certificate ...... ok</text>
+<text x="80" y="284" fill="#c9d1d7">subject  CN=example.com, O=Example Ltd, C=ES</text>
+<text x="80" y="318" fill="#c9d1d7">SANs     example.com, www.example.com</text>
+<text x="80" y="352" fill="#7f8c96"># standard pair: left out, the CA adds it</text>
+<text x="80" y="386"><tspan fill="#5fd6c4">OK</tspan><tspan fill="#c9d1d7">  out/example.com/2026-12-26/example.com.key</tspan></text>
+<text x="80" y="420"><tspan fill="#5fd6c4">OK</tspan><tspan fill="#c9d1d7">  out/example.com/2026-12-26/example.com.csr</tspan></text>
+<text x="48" y="484" fill="#ffc857">› shop.example.com</text>
+<text x="80" y="520" fill="#c9d1d7">reading the live TLS certificate ...... ok</text>
+<text x="80" y="554" fill="#c9d1d7">SANs     shop.example.com, api.example.com</text>
+<text x="80" y="588" fill="#7f8c96"># extra SAN kept</text>
+<text x="80" y="622"><tspan fill="#5fd6c4">OK</tspan><tspan fill="#c9d1d7">  out/shop.example.com/2026-12-26/shop.example.com.csr</tspan></text>
+<text x="48" y="686" fill="#5fd6c4">$</text><rect x="74" y="668" width="12" height="24" fill="#f2eee6"/>
+</svg>
