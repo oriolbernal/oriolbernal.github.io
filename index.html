@@ -161,17 +161,14 @@ h2[data-wrap] .coffee{height:2.3em}
 @keyframes slap{0%{--sc:1.4}45%{--sc:.9}75%{--sc:1.04}100%{--sc:1}}
 .lid .stk{cursor:pointer}
 .bomb .lid .stk.slap{animation:slap .34s cubic-bezier(.2,.8,.2,1)}
-.bomb .ctl:has(>[hidden]:only-child){display:none}
 /* the certifications row: badge and logo taken from the certificates themselves (the text above names them, so alt="") */
 .certs{display:flex;align-items:center;gap:16px;margin-top:12px}
 .certs img{display:block;width:auto;height:64px}
 .certs .card{padding:8px 10px;border-radius:10px;background:#fff}
 .certs .card img{height:40px}
-.bomb .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px}
 .bomb .lid .stk{transition:opacity .3s,--sc .35s cubic-bezier(.16,1,.3,1)}
 .bomb .lid[data-on] .stk.on:not(.hit),.flat .bomb .lid[data-on] .stk:not(.hit){opacity:.14}
 .bomb .lid[data-on] .stk.hit{--sc:1.18;z-index:9}
-.motion{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 20px;border:0;cursor:pointer;background:#ffc857;color:#08131d}
 
 .groups{margin:0}
 .groups>div{border-top:2px solid #fff4e0}
@@ -395,7 +392,6 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
   <div class="skillset">
     <div class="lidwrap">
       <div class="laptop"><div class="lid" id="lid" role="img"></div><div class="base" aria-hidden="true"></div></div>
-      <div class="ctl"><button class="motion" type="button" hidden>Enable phone motion</button></div>
     </div>
     <dl class="groups" id="groups">
       <div data-g="obs"><button type="button" aria-pressed="false"><dt>Observability</dt><dd>Dynatrace (APM, synthetic monitors, end-to-end tracing, dashboards with DQL and TypeScript, Teams alerts with Power Automate), Elastic Stack, Grafana, Splunk, Prometheus</dd></button></div>
@@ -777,14 +773,8 @@ onScrollFx(scrub);
     });
     sec.addEventListener('pointerleave', () => { last = 0; });
     const orient = (ev) => { if (ev.gamma == null || !visible) return; last = performance.now(); set(ev.gamma / 30, (ev.beta - 45) / 30); };
-    const DOE = window.DeviceOrientationEvent, btn = sec.querySelector('.motion');
-    if (matchMedia('(pointer: coarse)').matches && DOE && typeof DOE.requestPermission === 'function') {
-      btn.hidden = false; // iOS only lets a tap ask for the gyroscope
-      btn.addEventListener('click', async () => {
-        try { if (await DOE.requestPermission() === 'granted') addEventListener('deviceorientation', orient); } catch (e) { /* denied: the sway keeps going */ }
-        btn.hidden = true;
-      });
-    } else addEventListener('deviceorientation', orient);
+    // iOS only gives the gyroscope after a permission tap, so there it just sways
+    addEventListener('deviceorientation', orient);
     const sway = (t) => { if (!visible) return; if (t - last > 2500) set(Math.sin(t / 1400) * .7, Math.cos(t / 1900) * .45); requestAnimationFrame(sway); };
     new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) requestAnimationFrame(sway); }).observe(sec);
   }
