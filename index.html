@@ -267,6 +267,13 @@ button.row:focus-visible{outline:3px solid #ff7a3d;outline-offset:-3px}
 .s-in{--r:2.5deg;background:#2f6fe4;color:#fff}.s-in:hover{color:#fff}
 .s-cv{--r:-2deg;background:#c8452a;color:#fff4e0}.s-cv:hover{color:#fff4e0}
 .foot .addr{margin:0;font-size:18px;color:#e6dccb}
+/* the heart monitor fills the empty end of the button row on wide screens; phones have no room for it */
+.foot .ecg{flex:1 1 280px;min-width:0;max-width:560px;height:clamp(80px,8vw,120px);margin-left:clamp(8px,3vw,48px);overflow:visible;pointer-events:none}
+.foot .ecg use{fill:none;stroke:#5fd6c4;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.foot .ecg .glow{stroke-width:8;filter:blur(5px);opacity:.6}
+.foot .ecg .still{display:none;opacity:.35}
+@media (max-width:899px){.foot .ecg{display:none}}
+@media (prefers-reduced-motion:reduce){.foot .ecg .live{display:none}.foot .ecg .still{display:inline}}
 .foot output{color:#5fd6c4;font-weight:700;margin-left:6px}
 
 /* Project detail: full-screen dialog that grows out of the card */
@@ -430,6 +437,18 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
     <a class="sticker s-gh" href="https://github.com/oriolbernal"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a>
     <!-- Add the PDF and remove hidden: -->
     <a class="sticker s-cv" href="cv-oriol-bernal.pdf" download hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>Download CV (PDF)</a>
+    <!-- Barcelona as a heart monitor: beats, the Sagrada Família, a beat, the Torre Glòries, a beat. A bright head draws it and it fades behind -->
+    <svg class="ecg" viewBox="0 0 700 200" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="ecgline" vector-effect="non-scaling-stroke" d="M0 170 H0 c6 0 8 -8 14 -8 s8 8 14 8 H44 L50 178 L58 118 L66 184 L72 170 H90 c8 0 12 -12 22 -12 s14 12 22 12 H160 V150 H172 L178 84 L184 150 H192 L199 58 L206 150 H214 L222 24 L230 150 H238 L245 56 L252 150 H260 L266 82 L272 150 H282 V170 H304 c6 0 8 -8 14 -8 s8 8 14 8 H348 L354 178 L362 118 L370 184 L376 170 H394 c8 0 12 -12 22 -12 s14 12 22 12 H462 V96 C462 60 474 44 487 44 C500 44 512 60 512 96 V170 H534 c6 0 8 -8 14 -8 s8 8 14 8 H578 L584 178 L592 118 L600 184 L606 170 H624 c8 0 12 -12 22 -12 s14 12 22 12 H700"/>
+        <linearGradient id="ecgtrail"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <mask id="ecgsweep" maskUnits="userSpaceOnUse" x="-315" y="-20" width="1330" height="240">
+          <g><rect x="-315" y="-20" width="315" height="240" fill="url(#ecgtrail)"/><animateTransform attributeName="transform" type="translate" values="0 0;1015 0;1015 0" keyTimes="0;.8;1" dur="5.2s" repeatCount="indefinite"/></g>
+        </mask>
+      </defs>
+      <g class="live" mask="url(#ecgsweep)"><use href="#ecgline" class="glow"/><use href="#ecgline"/></g>
+      <use href="#ecgline" class="still"/>
+    </svg>
   </div>
   <p class="addr">obernalpo@gmail.com</p>
 </footer>
