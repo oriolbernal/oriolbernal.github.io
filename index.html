@@ -21,6 +21,8 @@ body{margin:0;background:#08131d}
 ::selection{background:#ffc857;color:#08131d}
 a,button{touch-action:manipulation}
 #about,#tech,#work,#projects{scroll-margin-top:60px}
+.nojs{margin:0;padding:14px clamp(16px,4vw,48px);background:#ffc857;color:#08131d;font:500 17px/1.5 Archivo,Arial,sans-serif}
+.nojs a{color:inherit;font-weight:700}
 .skip{position:fixed;z-index:30;top:12px;left:12px;padding:12px 18px;background:#ffc857;color:#08131d;font:700 17px Archivo,Arial,sans-serif;transform:translateY(-200%)}
 .skip:focus{transform:none}
 
@@ -311,6 +313,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
+<noscript><p class="nojs"><strong>This site runs on JavaScript</strong> and yours seems to be off. Turn it on to see the projects and animations, or find me on <a href="https://github.com/oriolbernal">GitHub</a> and <a href="https://www.linkedin.com/in/oriol-bernal-a398b1b8">LinkedIn</a>.</p></noscript>
 <header class="bar" id="bar" inert><a class="me" href="#"><img src="favicon.svg" width="34" height="34" alt=""><span>Oriol Bernal</span></a><nav aria-label="Sections"><a href="#work">Work</a><a href="#tech">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav><i class="prog" aria-hidden="true"></i></header>
 <div class="root flat" id="root">
 
@@ -475,6 +478,12 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 // Each project: real screenshot (shot, shown as a browser window, a phone or a printed page), card colour, filter tags, card and dialog text.
 const PROJECTS = [
   // newest first, by the oldest version of each project (first commit); same day: more commits first
+  { name: 'Family tree', logo: 'img/logos/arbre.svg', short: 'My family, drawn as a tree you can click.', stack: 'HTML, CSS, JavaScript',
+    long: 'A family tree I started in December 2026, with the relatives I knew plus a tree a relative had already built on MyHeritage. Pick anyone and their ancestors, descendants and partner light up, next to a card with dates, notes, photos and documents.',
+    steps: ['The layout comes from the parents alone: one row per generation, couples side by side, everyone close to their parents and children.', 'The MyHeritage people were imported into a plain data file, so fixing someone is a one-line edit.', 'It works with the arrow keys, and on the phone the card becomes a sheet you pull up.'],
+    // screenshots on an invented family; the real tree stays private
+    shot: 'img/shots/arbre.webp', kind: 'browser', bg: '#8a3b1f', tags: ['JavaScript'],
+    gallery: [['img/shots/arbre-mobile.webp', 843, 'On the phone: the selected branch, the person’s card pulled up, and the whole tree zoomed out']] },
   { name: 'This portfolio', logo: 'logo.svg', short: 'The site you’re on. No frameworks, no build step.', stack: 'HTML, CSS, JavaScript, GitHub Pages',
     long: 'One hand-written HTML file: the Barcelona skyline inside my name, a laptop covered in stickers, and the projects you’re scrolling through right now.',
     steps: ['The Barcelona skyline is an SVG behind the letters of my name; scroll and you fly through them into the city.', 'Every animation follows the scroll through CSS variables, and calms down if your system asks for reduced motion.', 'Plain HTML, CSS and JavaScript, served by GitHub Pages.'],
@@ -547,10 +556,12 @@ const PROJECTS = [
     link: 'https://oriolbernal.github.io/datilbyhelen/', linkText: 'Visit the site',
     shot: 'img/shots/datilbyhelen.webp', kind: 'browser', bg: '#a59c2b', tags: ['React', 'Next.js'],
     gallery: [['img/shots/datilbyhelen-products.webp', 750, 'What they bake: assorted sweets, cakes and made-to-order designs'], ['img/shots/datilbyhelen-cakes.webp', 750, 'The cake catalogue with prices'], ['img/shots/datilbyhelen-cake.webp', 750, 'One cake’s page, where you choose its shape and filling'], ['img/shots/datilbyhelen-order.webp', 750, 'How to order, in three steps']] },
-  { name: 'Alexandria', short: 'My e-book shelf, on the phone.', stack: 'Flutter, Spring WebFlux, MongoDB',
-    long: 'A personal e-book library I started in 2021. Honestly, it’s still a scaffold with five public-domain books; browsing by cover, author and collection is the plan.',
-    steps: ['My own EPUB reader in Java: it unzips the book and parses its metadata and cover.', 'A reactive Spring backend on MongoDB, packaged with Docker.', 'A Flutter app with the BLoC pattern to browse the shelf.'],
-    shot: 'img/shots/alexandria.webp', kind: 'phone', bg: '#3b2a4a', tags: ['Flutter', 'Java', 'MongoDB'] },
+  { name: 'Alexandria', logo: 'img/logos/alexandria.svg', short: 'My e-book shelf, on the phone.', stack: 'Flutter, Spring WebFlux, MongoDB',
+    long: 'A personal e-book library I started in 2021 and redesigned in 2026: a shelf with a cover for every book, search, filters by subject and a page for each book.',
+    steps: ['My own EPUB reader in Java: it unzips the book and parses its metadata and cover.', 'A reactive Spring backend on MongoDB, packaged with Docker.', 'A Flutter app in Material 3 with the BLoC pattern; each cover is drawn from the book’s title.'],
+    // screenshots from the web build on its demo shelf, no real library
+    shot: 'img/shots/alexandria.webp', kind: 'phone', bg: '#2b4c7e', tags: ['Flutter', 'Java', 'MongoDB'],
+    gallery: [['img/shots/alexandria-app.webp', 843, 'Filtering the shelf by subject, a book’s page with its subjects and details, and searching by title']] },
   { name: 'Chess Radio', short: 'Blindfold chess puzzles, read out loud.', stack: 'Flutter, Dart, Python, text-to-speech',
     long: 'An open-source app to practise chess visualisation: you hear a position and solve it without seeing the board. For Android, iOS and the web.',
     steps: ['A Python pipeline turns each puzzle position (FEN) into a sentence and then into audio.', 'Hundreds of puzzles, each with its board image to check the answer.', 'The Flutter app plays them as a playlist: listen, think, reveal.'],
